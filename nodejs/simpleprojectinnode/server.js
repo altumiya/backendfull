@@ -1,10 +1,11 @@
-const http = require("http");
-const fs = require("fs");
-const path = require("path");
+const http = require("http"); // Creates the web server and handles requests/responses
+const fs = require("fs"); // File System: reads HTML, CSS, and JS files from your disk
+const path = require("path"); // Safely builds file paths across Windows (\) and Mac/Linux (/)
 
 const PORT = 3000;
 
-// MIME types tell the browser how to interpret each file
+// MIME types tell the browser how to interpret each file as Browsers don't guess file types reliably—Node must explicitly tell the browser
+// whether the incoming bytes are HTML, CSS, JS, or JSON.
 const MIME_TYPES = {
   ".html": "text/html",
   ".css": "text/css",
@@ -13,10 +14,14 @@ const MIME_TYPES = {
 };
 
 // Helper function to read and send a file
+// Reusable function so we don't repeat fs.readFile() for every single route.
 function serveFile(res, filePath, statusCode = 200) {
+    // Extract the file extension (e.g., ".css" from "style.css")
   const ext = path.extname(filePath);
+  // Look up the matching Content-Type, falling back to plain text if unknown
   const contentType = MIME_TYPES[ext] || "text/plain";
 
+  // Read the file asynchronously (non-blocking) so Node can handle other users meanwhile
   fs.readFile(filePath, (err, data) => {
     if (err) {
       res.writeHead(500, { "Content-Type": "text/plain" });
@@ -29,6 +34,7 @@ function serveFile(res, filePath, statusCode = 200) {
 }
 
 // Create the HTTP server
+// This callback runs EVERY time the browser makes a request (page load, CSS, JS, or fetch).
 const server = http.createServer((req, res) => {
   console.log(`${req.method} ${req.url}`); // Log every request in the terminal
   const requestUrl = new URL(req.url, `http://${req.headers.host || "localhost"}`);
@@ -38,7 +44,8 @@ const server = http.createServer((req, res) => {
   if (req.method === "POST" && pathname === "/api/contact") {
     let body = "";
 
-    // Node reads incoming data in chunks (streams)
+   // In raw Node.js, request bodies arrive as a Stream of small binary chunks, not all at once.
+    // The "data" event fires each time a new chunk arrives.
     req.on("data", (chunk) => {
       body += chunk.toString();
     });
@@ -61,7 +68,7 @@ const server = http.createServer((req, res) => {
         res.end(JSON.stringify({ success: false, message: "Invalid JSON data." }));
       }
     });
-    return;
+    return; // Important: stop here so Node doesn't fall through to the GET routes below
   }
 
   // 2. Serve CSS and JavaScript from publiccssandscript at /public/.
