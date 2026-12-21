@@ -135,10 +135,10 @@ server.listen(5000, () => {
 
 // Variables declared outside the callback can be accessed inside it.
 
-const appName = "My Application";
+const appName1 = "My Application";
 
 function getMessage(name) {
-    return `Welcome ${name} to ${appName}`;
+    return `Welcome ${name} to ${appName1}`;
 }
 
 // Example:
@@ -502,3 +502,145 @@ app.listen(5000, () => {
 // Backend communicates with MongoDB.
 // Express sends responses.
 // React displays the results.
+
+// creating api in node
+// 1. IMPORT HTTP MODULE
+
+// HTTP is a built-in Node.js module. No npm installation required.
+
+const http = require("http");
+
+// Temporary users array (not a database).
+const users = [];
+
+// 2. CREATE SERVER
+
+const server1 = http.createServer((req, res) => {
+
+    // req = Incoming client request.
+    // res = Response sent back to the client.
+
+    // Set response type to JSON.
+    res.setHeader("Content-Type", "application/json");
+
+    // GET API: Check server.
+    if (req.url === "/api/message" && req.method === "GET") {
+
+        res.statusCode = 200;
+
+        return res.end(JSON.stringify({
+            success: true,
+            message: "Node.js API is working!"
+        }));
+    }
+
+    // POST API: Create a user.
+    if (req.url === "/api/users" && req.method === "POST") {
+
+        let body = "";
+
+        // Collect incoming request data.
+        req.on("data", chunk => {
+            body += chunk;
+        });
+
+        // Runs when all request data is received.
+        req.on("end", () => {
+
+            try {
+                const { name, email } = JSON.parse(body);
+
+                // Basic validation.
+                if (!name || !email) {
+                    res.statusCode = 400;
+                    return res.end(JSON.stringify({
+                        message: "Name and email required"
+                    }));
+                }
+
+                const user = {
+                    id: users.length + 1,
+                    name,
+                    email
+                };
+
+                users.push(user);
+
+                res.statusCode = 201;
+
+                res.end(JSON.stringify({
+                    success: true,
+                    message: "User created",
+                    data: user
+                }));
+
+            } catch (error) {
+                res.statusCode = 400;
+                res.end(JSON.stringify({
+                    message: "Invalid JSON data"
+                }));
+            }
+        });
+
+        return;
+    }
+
+    // API not found.
+    res.statusCode = 404;
+    res.end(JSON.stringify({
+        message: "API endpoint not found"
+    }));
+});
+
+// 3. START SERVER
+
+server.listen(5000, () => {
+    console.log("Server running on port 5000");
+});
+
+// 4. TEST USING THUNDER CLIENT
+
+// TEST 1: GET REQUEST
+
+// Method: GET
+// URL: http://localhost:5000/api/message
+// Expected status: 200 OK
+
+// TEST 2: POST REQUEST
+
+// Method: POST
+// URL: http://localhost:5000/api/users
+
+// Body → JSON:
+
+// {
+//     "name": "Altaf",
+//     "email": "altaf@gmail.com"
+// }
+
+// Expected status: 201 Created.
+
+// TEST 3: VALIDATION
+
+// Send an empty JSON object: {}
+
+// Expected status: 400 Bad Request.
+
+// 5. RUN YOUR SERVER
+
+// Open terminal and execute:
+
+// node server.js
+
+// IMPORTANT CONCEPTS:
+
+// http.createServer() = Creates HTTP server.
+// req.url             = Requested API endpoint.
+// req.method          = GET, POST, PUT, DELETE, etc.
+// req.on("data")      = Receives request data in chunks.
+// req.on("end")       = Runs after receiving all data.
+// res.statusCode      = Sets response status.
+// res.setHeader()     = Sets response headers.
+// JSON.parse()        = Converts JSON string into JS object.
+// JSON.stringify()    = Converts JS object into JSON string.
+// res.end()           = Sends and finishes the response.
