@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact | WildTrail Safaris</title>
+  <link rel="stylesheet" href="/public/style.css" />
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <a href="/" class="logo">WildTrail Safaris</a>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/safaris">Safaris</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <h1 class="section-title">Book a Safari / Contact Us</h1>
+    <div class="form-card">
+      <form id="contact-form">
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" required placeholder="Enter your name" />
+        </div>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" required placeholder="you@example.com" />
+        </div>
+        <div class="form-group">
+          <label for="park">Preferred National Park</label>
+          <select id="park">
+            <option value="Ranthambore">Ranthambore National Park</option>
+            <option value="Jim Corbett">Jim Corbett National Park</option>
+            <option value="Kaziranga">Kaziranga National Park</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="message">Travel Dates & Notes</label>
+          <textarea id="message" rows="4" required placeholder="Preferred dates and group size..."></textarea>
+        </div>
+        <button type="submit" class="btn">Send Inquiry</button>
+        <p id="form-status"></p>
+      </form>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 WildTrail Safaris. Built with pure Node.js.</p>
+  </footer>
+
+  <script src="/public/script.js"></script>
+</body>
+</html>
