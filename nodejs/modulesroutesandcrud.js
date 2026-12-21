@@ -442,3 +442,159 @@ async function runCLI() {
         rl.close();
     }
 }
+
+// 9. APPLICATION ENTRY POINT
+
+// process.argv[2] decides which mode to run.
+
+// server mode = Start HTTP server.
+// cli mode = Start terminal application.
+
+async function main() {
+
+    await initializeFile();
+
+    const mode = process.argv[2] || "server";
+
+    if (mode === "cli") {
+
+        await runCLI();
+
+    } else {
+
+        server.listen(5000, () => {
+            console.log("Server running at http://localhost:5000");
+        });
+    }
+}
+
+main().catch(console.error);
+
+// 10. HOW TO RUN
+
+// STEP 1: Create a folder named node-project.
+
+// STEP 2: Create app.js and paste this entire code.
+
+// STEP 3: Open terminal.
+
+// No external packages or Express installation required.
+
+// START HTTP SERVER:
+// node app.js server
+
+// START TERMINAL CRUD:
+// node app.js cli
+
+// 11. TEST USING THUNDER CLIENT
+
+// CREATE USER:
+// Method: POST
+// URL: http://localhost:5000/users
+//
+// Body → JSON:
+// {
+//     "name": "Altaf",
+//     "email": "altaf@gmail.com"
+// }
+//
+// Expected: 201 Created.
+
+// READ ALL USERS:
+// Method: GET
+// URL: http://localhost:5000/users
+//
+// Expected: 200 OK.
+
+// READ SINGLE USER:
+// Method: GET
+// URL: http://localhost:5000/users/USER_ID
+//
+// Replace USER_ID with the ID returned during creation.
+
+// UPDATE USER:
+// Method: PATCH
+// URL: http://localhost:5000/users/USER_ID
+//
+// Body → JSON:
+// {
+//     "name": "Altaf Hussain"
+// }
+//
+// Expected: 200 OK.
+
+// DELETE USER:
+// Method: DELETE
+// URL: http://localhost:5000/users/USER_ID
+//
+// Expected: 200 OK.
+
+// 12. IMPORTANT CONCEPTS
+
+// MODULES:
+// require() = Import modules.
+// module.exports = Export functions.
+// __dirname = Current directory.
+
+// FILE SYSTEM:
+// readFile() = Read data.
+// writeFile() = Create or overwrite data.
+// JSON.parse() = JSON to JavaScript.
+// JSON.stringify() = JavaScript to JSON.
+
+// FUNCTIONS:
+// createUser() = Add user.
+// getUsers() = Get all users.
+// getUserById() = Get one user.
+// updateUser() = Modify user.
+// deleteUser() = Remove user.
+
+// ROUTES:
+// GET = Read.
+// POST = Create.
+// PATCH = Update.
+// DELETE = Delete.
+
+// REQUEST:
+// req.url = Requested URL.
+// req.method = HTTP method.
+// req.on("data") = Receives chunks.
+// req.on("end") = Request body completed.
+
+// RESPONSE:
+// res.writeHead() = Sets status and headers.
+// res.end() = Sends and ends response.
+
+// TERMINAL:
+// readline = Takes user input.
+// process.argv = Reads command-line arguments.
+
+// 13. COMPLETE APPLICATION FLOW
+
+// THUNDER CLIENT:
+
+// Client
+//   ↓
+// HTTP Server
+//   ↓
+// Routes
+//   ↓
+// Controller Functions
+//   ↓
+// File System Functions
+//   ↓
+// users.json
+//   ↓
+// JSON Response
+
+// TERMINAL:
+
+// CLI
+//   ↓
+// User Input
+//   ↓
+// Controller Functions
+//   ↓
+// File System Functions
+//   ↓
+// users.json
