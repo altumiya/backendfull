@@ -332,176 +332,255 @@ function getMessage(name) {
 // nodemon server.js
 
 // Nodemon automatically restarts the server.
+// 20. CREATE YOUR FIRST SERVER USING PURE NODE.JS
 
-// 20. CREATE YOUR FIRST EXPRESS SERVER
+// STEP 1: Import built-in HTTP module.
+// No npm installation required.
 
-// STEP 1:
-// Install Express:
+const http = require("http");
 
-// npm install express
+// STEP 2: Create a variable accessible inside routes.
 
-// STEP 2:
-// Create server.js.
-
-// STEP 3:
-// Write the following code:
-
-// Import Express.
-const express = require("express");
-
-// Create Express application.
-const app = express();
-
-// Middleware to read JSON request bodies.
-app.use(express.json());
-
-// A variable accessible inside routes.
 const appName = "My MERN Backend";
 
-// A reusable function.
+// STEP 3: Create a reusable function.
+
 function welcomeUser(name) {
     return `Welcome ${name} to ${appName}`;
 }
 
-// GET API: Send a response.
-app.get("/", (req, res) => {
+// STEP 4: Create HTTP server.
 
-    res.status(200).send("Server is working!");
+const server2 = http.createServer((req, res) => {
 
-});
+    // Parse requested URL.
+    const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
 
-// GET API: Receive a URL parameter.
-app.get("/user/:name", (req, res) => {
+    // req = Incoming client request.
+    // res = Response sent back to client.
 
-    const name = req.params.name;
+    // 21. GET API - CHECK SERVER
 
-    const message = welcomeUser(name);
+    if (req.url === "/" && req.method === "GET") {
 
-    res.status(200).json({
-        success: true,
-        message: message
+        res.writeHead(200, {
+            "Content-Type": "text/plain"
+        });
+
+        return res.end("Server is working!");
+    }
+
+    // 22. GET API - URL PARAMETERS
+
+    // Example URL: /user/Altaf
+
+    if (url.pathname.startsWith("/user/") && req.method === "GET") {
+
+        // Extract name from URL manually.
+        // Native Node.js does not provide req.params.
+
+        const name = decodeURIComponent(
+            url.pathname.slice("/user/".length)
+        );
+
+        const message = welcomeUser(name);
+
+        res.writeHead(200, {
+            "Content-Type": "application/json"
+        });
+
+        return res.end(JSON.stringify({
+            success: true,
+            message: message
+        }));
+    }
+
+    // 23. GET API - QUERY PARAMETERS
+
+    // Example URL: /users?age=25
+
+    if (url.pathname === "/users" && req.method === "GET") {
+
+        // Extract query parameter.
+        // Equivalent to Express req.query.age.
+
+        const age = url.searchParams.get("age");
+
+        res.writeHead(200, {
+            "Content-Type": "application/json"
+        });
+
+        return res.end(JSON.stringify({
+            success: true,
+            age: age
+        }));
+    }
+
+    // 24. POST API - RECEIVE CLIENT DATA
+
+    if (req.url === "/user" && req.method === "POST") {
+
+        // Store incoming data chunks.
+        const chunks = [];
+
+        // Receive data from client.
+        req.on("data", (chunk) => {
+            chunks.push(chunk);
+        });
+
+        // Runs after receiving complete request body.
+        req.on("end", () => {
+
+            try {
+
+                // Combine chunks and convert Buffer into text.
+                const body = Buffer.concat(chunks).toString("utf8");
+
+                // Convert JSON string into JavaScript object.
+                const { name, email } = JSON.parse(body);
+
+                // Basic validation.
+                if (!name || !email) {
+                    res.writeHead(400, {
+                        "Content-Type": "application/json"
+                    });
+
+                    return res.end(JSON.stringify({
+                        success: false,
+                        message: "Name and email are required"
+                    }));
+                }
+
+                // Send successful response.
+                res.writeHead(201, {
+                    "Content-Type": "application/json"
+                });
+
+                res.end(JSON.stringify({
+                    success: true,
+                    message: "User received successfully",
+                    user: { name, email }
+                }));
+
+            } catch (error) {
+
+                res.writeHead(400, {
+                    "Content-Type": "application/json"
+                });
+
+                res.end(JSON.stringify({
+                    success: false,
+                    message: "Invalid JSON data"
+                }));
+            }
+        });
+
+        return;
+    }
+
+    // 25. HANDLE UNKNOWN ROUTES
+
+    res.writeHead(404, {
+        "Content-Type": "application/json"
     });
 
-});
-
-// POST API: Receive data from the client.
-app.post("/user", (req, res) => {
-
-    // req.body contains the submitted JSON data.
-    const { name, email } = req.body;
-
-    res.status(201).json({
-        success: true,
-        message: "User received successfully",
-        user: { name, email }
-    });
+    res.end(JSON.stringify({
+        success: false,
+        message: "API endpoint not found"
+    }));
 
 });
 
-// Start the server.
-app.listen(5000, () => {
+// 26. START SERVER
+
+server.listen(5000, () => {
     console.log("Server running on port 5000");
 });
 
-// 21. UNDERSTANDING EXPRESS REQUEST DATA
+// 27. TEST USING THUNDER CLIENT
 
-// req.params = Data received through URL parameters.
+// TEST 1: SERVER CHECK
 
-// Example:
-// /user/Altaf
-// req.params.name = "Altaf"
+// Method: GET
+// URL: http://localhost:5000/
 
-// req.query = Data received through URL query strings.
+// Expected: 200 OK
+// Response: Server is working!
 
-// Example:
-// /users?age=25
-// req.query.age = "25"
+// TEST 2: URL PARAMETERS
 
-// req.body = Data sent in the request body.
+// Method: GET
+// URL: http://localhost:5000/user/Altaf
 
-// Example:
-// { "name": "Altaf", "email": "test@gmail.com" }
+// Expected: 200 OK
+// Response: Welcome Altaf to My MERN Backend
+
+// TEST 3: QUERY PARAMETERS
+
+// Method: GET
+// URL: http://localhost:5000/users?age=25
+
+// Expected: 200 OK
+// Response: { "success": true, "age": "25" }
+
+// TEST 4: POST REQUEST
+
+// Method: POST
+// URL: http://localhost:5000/user
+
+// Body → JSON:
+
+// {
+//     "name": "Altaf",
+//     "email": "altaf@gmail.com"
+// }
+
+// Expected: 201 Created.
+
+// 28. EXPRESS VS PURE NODE.JS
+// EXPRESS:
+// app.get()       = Creates GET route.
+// app.post()      = Creates POST route.
+// req.params      = Accesses URL parameters.
+// req.query       = Accesses query parameters.
+// req.body        = Accesses request body.
+// res.json()      = Sends JSON response.
+// express.json()  = Parses JSON request body.
+
+// PURE NODE.JS:
+// http.createServer() = Creates server.
+// req.url             = Accesses requested URL.
+// req.method          = Accesses HTTP method.
+// URL                 = Parses URL and query parameters.
+// req.on("data")      = Receives request chunks.
+// req.on("end")       = Detects completed request body.
+// Buffer.concat()     = Combines request chunks.
+// JSON.parse()        = Converts JSON into JS object.
+// res.writeHead()     = Sets status and headers.
+// res.end()           = Sends and finishes response.
 
 // IMPORTANT:
-// app.use(express.json()) allows Express to parse incoming JSON request bodies.
+// Node.js does not automatically provide req.params, req.query or req.body like Express.
 
-// 22. HOW TO END A RESPONSE IN EXPRESS
+// We manually extract and process this information.
 
-// res.send() = Sends a response and ends it.
+// 29. HOW TO RUN
 
-// res.json() = Sends JSON and ends it.
+// node server.js
 
-// res.end() = Ends the response without sending JSON.
-
-// Example:
-
-// res.send("Success");
-
-// OR
-
-// res.json({ message: "Success" });
-
-// IMPORTANT:
-// Once a response is sent, do not send another response for the same request.
-
-// 23. HOW TO RUN PROJECT
-
-// Start normally:
-
-// npm start
-
-// Start using Nodemon:
-
-// npm run dev
-
-// Test in browser:
-
-// http://localhost:5000/
-
-// http://localhost:5000/user/Altaf
-
-// Use Postman or Thunder Client to test POST requests.
-
-// 24. IMPORTANT INTERVIEW POINTS
-
-// Server = Receives requests and sends responses.
-
-// HTTP = Communication protocol.
-
-// Request = Information coming from the client.
-
-// Response = Information sent back to the client.
-
-// req = Contains incoming request information.
-
-// res = Used to send the response.
-
-// res.end() = Finishes a Node HTTP response.
-
-// Express = Framework for Node.js.
-
-// NPM = Package manager.
-
-// package.json = Project information and dependencies.
-
-// package-lock.json = Exact dependency installation details.
-
-// node_modules = Stores installed packages.
-
-// Nodemon = Automatically restarts the development server.
-
-// Middleware = Function that runs during request processing.
-
-// Route = Defines how the server handles a particular URL.
+// For automatic restart during development:
+// npm install --save-dev nodemon
+// npx nodemon server.js
 
 // FINAL UNDERSTANDING
 
-// React sends requests.
-// Express receives and handles requests.
-// Node.js executes the backend JavaScript.
-// Backend communicates with MongoDB.
-// Express sends responses.
-// React displays the results.
+// Node.js executes JavaScript.
+// HTTP creates the server.
+// Server receives client requests.
+// We manually handle routing and request data.
+// Server processes information.
+// Server sends responses to the client.
+
 
 // creating api in node
 // 1. IMPORT HTTP MODULE
