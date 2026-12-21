@@ -159,3 +159,286 @@ async function deleteUser(id) {
 
     return true;
 }
+
+// 5. REQUEST BODY HANDLING
+
+// Native Node.js does not provide req.body automatically.
+// We manually collect incoming request chunks.
+
+async function getRequestBody(req) {
+
+    const chunks = [];
+    let totalBytes = 0;
+
+    for await (const chunk of req) {
+
+        totalBytes += chunk.length;
+
+        // Limit incoming data to 1 MB.
+
+        if (totalBytes > 1000000) {
+            throw Object.assign(
+                new Error("Request too large"),
+                { statusCode: 413 }
+            );
+        }
+
+        chunks.push(chunk);
+    }
+
+    // Combine chunks using Buffer.
+
+    const buffer = Buffer.concat(chunks);
+
+    // Convert Buffer into readable string.
+
+    const body = buffer.toString("utf8");
+
+    try {
+        return JSON.parse(body || "{}");
+    } catch {
+        throw Object.assign(
+            new Error("Invalid JSON"),
+            { statusCode: 400 }
+        );
+    }
+}
+
+// 6. RESPONSE FUNCTION
+
+// Reusable function to send JSON responses.
+
+function sendResponse(res, statusCode, data) {
+
+    res.writeHead(statusCode, {
+        "Content-Type": "application/json"
+    });
+
+    res.end(JSON.stringify(data));
+}
+
+// 7. ROUTES AND SERVER
+
+// Routes decide which operation should execute.
+
+// Create HTTP server.
+
+const server = http.createServer(async (req, res) => {
+
+    try {
+
+        const url = new URL(req.url, "http://localhost");
+
+        const pathname = url.pathname;
+
+        // GET ALL USERS
+
+        // URL: GET /users
+
+        if (pathname === "/users" && req.method === "GET") {
+
+            const users = await getUsers();
+
+            return sendResponse(res, 200, users);
+        }
+
+        // CREATE USER
+
+        // URL: POST /users
+
+        if (pathname === "/users" && req.method === "POST") {
+
+            const data = await getRequestBody(req);
+
+            const user = await createUser(data);
+
+            return sendResponse(res, 201, {
+                message: "User created successfully",
+                user
+            });
+        }
+
+        // SINGLE USER ROUTES
+
+        // Example: /users/USER_ID
+
+        const match = pathname.match(/^\/users\/([^/]+)$/);
+
+        if (match) {
+
+            const id = decodeURIComponent(match[1]);
+
+            // GET SINGLE USER
+
+            if (req.method === "GET") {
+
+                const user = await getUserById(id);
+
+                if (!user) {
+                    return sendResponse(res, 404, {
+                        message: "User not found"
+                    });
+                }
+
+                return sendResponse(res, 200, user);
+            }
+
+            // UPDATE USER
+
+            if (req.method === "PATCH") {
+
+                const data = await getRequestBody(req);
+
+                const user = await updateUser(id, data);
+
+                if (!user) {
+                    return sendResponse(res, 404, {
+                        message: "User not found"
+                    });
+                }
+
+                return sendResponse(res, 200, {
+                    message: "User updated successfully",
+                    user
+                });
+            }
+
+            // DELETE USER
+
+            if (req.method === "DELETE") {
+
+                const deleted = await deleteUser(id);
+
+                if (!deleted) {
+                    return sendResponse(res, 404, {
+                        message: "User not found"
+                    });
+                }
+
+                return sendResponse(res, 200, {
+                    message: "User deleted successfully"
+                });
+            }
+        }
+
+        // UNKNOWN ROUTE
+
+        return sendResponse(res, 404, {
+            message: "Route not found"
+        });
+
+    } catch (error) {
+
+        console.log("Error:", error.message);
+
+        const status = error.statusCode ||
+            (error instanceof SyntaxError ? 400 : 500);
+
+        if (!res.headersSent) {
+            sendResponse(res, status, {
+                message: error.message || "Internal server error"
+            });
+        }
+    }
+
+});
+
+// 8. TERMINAL INPUT USING READLINE
+
+// We can perform the same CRUD operations
+// without Thunder Client.
+
+// Create terminal input interface.
+
+async function runCLI() {
+
+    const rl = readline.createInterface({
+        input: stdin,
+        output: stdout
+    });
+
+    try {
+
+        while (true) {
+
+            console.log("\n===== USER MANAGEMENT =====");
+            console.log("1. Create User");
+            console.log("2. View All Users");
+            console.log("3. Update User");
+            console.log("4. Delete User");
+            console.log("5. Exit");
+
+            const choice = await rl.question("Enter choice: ");
+
+            try {
+
+                // CREATE USER
+
+                if (choice === "1") {
+
+                    const name = await rl.question("Enter name: ");
+                    const email = await rl.question("Enter email: ");
+
+                    const user = await createUser({ name, email });
+
+                    console.log("Created:", user);
+                }
+
+                // READ USERS
+
+                else if (choice === "2") {
+
+                    const users = await getUsers();
+
+                    console.log(users);
+                }
+
+                // UPDATE USER
+
+                else if (choice === "3") {
+
+                    const id = await rl.question("Enter user ID: ");
+
+                    const name = await rl.question("Enter new name: ");
+
+                    const user = await updateUser(id, { name });
+
+                    console.log(user || "User not found");
+                }
+
+                // DELETE USER
+
+                else if (choice === "4") {
+
+                    const id = await rl.question("Enter user ID: ");
+
+                    const deleted = await deleteUser(id);
+
+                    console.log(deleted ? "Deleted successfully" : "User not found");
+                }
+
+                // EXIT
+
+                else if (choice === "5") {
+
+                    console.log("Application closed");
+
+                    break;
+                }
+
+                else {
+
+                    console.log("Invalid choice");
+                }
+
+            } catch (error) {
+
+                console.log("Error:", error.message);
+            }
+        }
+
+    } finally {
+
+        rl.close();
+    }
+}
