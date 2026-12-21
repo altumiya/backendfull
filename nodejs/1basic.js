@@ -583,3 +583,41 @@ fetch("http://localhost:5000/api/message")
 // Where is the application data stored?
 
 // Together, these technologies help us build complete full-stack web applications.
+
+// 10. IMPORT AND EXPORT (MODULES)
+
+// Modules allow us to divide code into multiple files.
+// COMMONJS MODULES:
+
+// helpers.js
+
+// function greetUser() {
+//     return "Welcome!";
+// }
+
+// module.exports = greetUser;
+
+// app.js
+
+// const greetUser = require("./helpers");
+
+// console.log(greetUser());
+
+// require() imports a CommonJS module.
+// module.exports exports code from a file.
+
+// ES MODULES:
+
+// helpers.js
+
+// export function greetUser() {
+//     return "Welcome!";
+// }
+
+// app.js
+
+// import { greetUser } from "./helpers.js";
+
+// console.log(greetUser());
+
+// Use "type": "module" in package.json to enable ES modules in Node.js.
