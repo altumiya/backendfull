@@ -332,3 +332,173 @@ function getMessage(name) {
 // nodemon server.js
 
 // Nodemon automatically restarts the server.
+
+// 20. CREATE YOUR FIRST EXPRESS SERVER
+
+// STEP 1:
+// Install Express:
+
+// npm install express
+
+// STEP 2:
+// Create server.js.
+
+// STEP 3:
+// Write the following code:
+
+// Import Express.
+const express = require("express");
+
+// Create Express application.
+const app = express();
+
+// Middleware to read JSON request bodies.
+app.use(express.json());
+
+// A variable accessible inside routes.
+const appName = "My MERN Backend";
+
+// A reusable function.
+function welcomeUser(name) {
+    return `Welcome ${name} to ${appName}`;
+}
+
+// GET API: Send a response.
+app.get("/", (req, res) => {
+
+    res.status(200).send("Server is working!");
+
+});
+
+// GET API: Receive a URL parameter.
+app.get("/user/:name", (req, res) => {
+
+    const name = req.params.name;
+
+    const message = welcomeUser(name);
+
+    res.status(200).json({
+        success: true,
+        message: message
+    });
+
+});
+
+// POST API: Receive data from the client.
+app.post("/user", (req, res) => {
+
+    // req.body contains the submitted JSON data.
+    const { name, email } = req.body;
+
+    res.status(201).json({
+        success: true,
+        message: "User received successfully",
+        user: { name, email }
+    });
+
+});
+
+// Start the server.
+app.listen(5000, () => {
+    console.log("Server running on port 5000");
+});
+
+// 21. UNDERSTANDING EXPRESS REQUEST DATA
+
+// req.params = Data received through URL parameters.
+
+// Example:
+// /user/Altaf
+// req.params.name = "Altaf"
+
+// req.query = Data received through URL query strings.
+
+// Example:
+// /users?age=25
+// req.query.age = "25"
+
+// req.body = Data sent in the request body.
+
+// Example:
+// { "name": "Altaf", "email": "test@gmail.com" }
+
+// IMPORTANT:
+// app.use(express.json()) allows Express to parse incoming JSON request bodies.
+
+// 22. HOW TO END A RESPONSE IN EXPRESS
+
+// res.send() = Sends a response and ends it.
+
+// res.json() = Sends JSON and ends it.
+
+// res.end() = Ends the response without sending JSON.
+
+// Example:
+
+// res.send("Success");
+
+// OR
+
+// res.json({ message: "Success" });
+
+// IMPORTANT:
+// Once a response is sent, do not send another response for the same request.
+
+// 23. HOW TO RUN PROJECT
+
+// Start normally:
+
+// npm start
+
+// Start using Nodemon:
+
+// npm run dev
+
+// Test in browser:
+
+// http://localhost:5000/
+
+// http://localhost:5000/user/Altaf
+
+// Use Postman or Thunder Client to test POST requests.
+
+// 24. IMPORTANT INTERVIEW POINTS
+
+// Server = Receives requests and sends responses.
+
+// HTTP = Communication protocol.
+
+// Request = Information coming from the client.
+
+// Response = Information sent back to the client.
+
+// req = Contains incoming request information.
+
+// res = Used to send the response.
+
+// res.end() = Finishes a Node HTTP response.
+
+// Express = Framework for Node.js.
+
+// NPM = Package manager.
+
+// package.json = Project information and dependencies.
+
+// package-lock.json = Exact dependency installation details.
+
+// node_modules = Stores installed packages.
+
+// Nodemon = Automatically restarts the development server.
+
+// Middleware = Function that runs during request processing.
+
+// Route = Defines how the server handles a particular URL.
+
+// FINAL UNDERSTANDING
+
+// React sends requests.
+// Express receives and handles requests.
+// Node.js executes the backend JavaScript.
+// Backend communicates with MongoDB.
+// Express sends responses.
+// React displays the results.
