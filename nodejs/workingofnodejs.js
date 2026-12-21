@@ -254,3 +254,188 @@ console.log("C");
 // A
 // C
 // B
+
+// 13. SYNCHRONOUS VS ASYNCHRONOUS FILE READING
+
+// Node.js provides both synchronous and asynchronous File System methods.
+
+// SYNCHRONOUS:
+
+const fs = require("fs");
+
+// Reads file and blocks JavaScript execution until reading finishes.
+
+// const data = fs.readFileSync("data.txt", "utf8");
+
+// console.log(data);
+
+// ASYNCHRONOUS:
+
+// Reads file without blocking the main JavaScript thread while the file operation is in progress.
+
+// fs.readFile("data.txt", "utf8", (err, data) => {
+
+//     if (err) {
+//         console.log(err);
+//         return;
+//     }
+
+//     console.log(data);
+
+// });
+
+// 14. WHAT ARE CALLBACKS?
+
+// Callback = A function passed into another function to be executed later.
+
+// Example:
+
+function greet(name, callback) {
+    console.log("Hello " + name);
+    callback();
+}
+
+function message() {
+    console.log("Welcome!");
+}
+
+greet("Altaf", message);
+
+// OUTPUT:
+// Hello Altaf
+// Welcome!
+
+// Callbacks are commonly used in asynchronous operations.
+
+// 15. WHAT ARE PROMISES?
+
+// Promise represents the eventual result of an asynchronous operation.
+
+// Three states:
+
+// 1. Pending   = Operation is still running.
+// 2. Fulfilled = Operation completed successfully.
+// 3. Rejected  = Operation failed.
+
+// Example:
+
+const myPromise = new Promise((resolve, reject) => {
+
+    resolve("Data received successfully");
+
+});
+
+// Handle Promise:
+
+myPromise.then((result) => {
+    console.log(result);
+}).catch((error) => {
+    console.log(error);
+});
+
+// 16. WHAT IS ASYNC/AWAIT?
+
+// async = Declares an asynchronous function.
+
+// await = Waits for a Promise to settle inside an async function.
+
+// It makes asynchronous code easier to read.
+
+// Example:
+
+async function getData() {
+
+    try {
+
+        const data = await fs.promises.readFile(
+            "data.txt",
+            "utf8"
+        );
+
+        console.log(data);
+
+    } catch (error) {
+
+        console.log(error.message);
+
+    }
+
+}
+
+// getData();
+
+// IMPORTANT:
+// await pauses that async function until the Promise settles.
+// It does not block the entire Node.js event loop.
+
+// 17. USE CASE IN A MERN APPLICATION
+
+// Imagine a user requests their profile.
+
+// STEP 1:
+// React sends a GET request.
+
+// STEP 2:
+// Node.js receives the request.
+
+// STEP 3:
+// Backend queries MongoDB.
+
+// STEP 4:
+// Database operation runs asynchronously.
+
+// STEP 5:
+// Node.js can continue handling other work while waiting for the database result.
+
+// STEP 6:
+// Database returns the result.
+
+// STEP 7:
+// Backend sends JSON response to React.
+
+// This is why asynchronous programming is important in backend development.
+
+// 18. IMPORTANT INTERVIEW POINTS
+
+// Synchronous = Executes sequentially and can block.
+
+// Asynchronous = Allows other work while waiting.
+
+// Call Stack = Tracks currently executing functions.
+
+// Node.js APIs = Provide timers, file, network operations etc.
+
+// Libuv = Supports event loop and asynchronous operations.
+
+// Event Loop = Coordinates callback execution.
+
+// Callback Queue = Holds callbacks ready for execution in the relevant event-loop phase.
+
+// Microtask Queue = Handles Promise callbacks.
+
+// process.nextTick() = Node.js next-tick callbacks.
+
+// Callback = Function passed to another function.
+
+// Promise = Represents future success or failure.
+
+// async/await = Cleaner syntax for working with Promises.
+
+// Blocking = Prevents other JavaScript execution while an operation is running.
+
+// Non-blocking = Allows other work to continue while waiting for an operation.
+
+
+// FINAL UNDERSTANDING
+
+// V8 = Executes JavaScript.
+
+// Call Stack = Executes functions.
+
+// Node.js APIs + Libuv = Help handle asynchronous work.
+
+// Event Loop = Coordinates callback execution.
+
+// Callback queues + Microtasks = Hold scheduled callbacks.
+
+// Together, these allow Node.js to handle many concurrent I/O operations efficiently.
