@@ -644,3 +644,104 @@ server.listen(5000, () => {
 // JSON.parse()        = Converts JSON string into JS object.
 // JSON.stringify()    = Converts JS object into JSON string.
 // res.end()           = Sends and finishes the response.
+
+// NODE.JS – GET USER INPUT FROM CMD / TERMINAL
+
+// There are TWO common ways to get user input:
+// 1. process.argv
+// 2. readline
+
+// 1. USING process.argv
+
+// process.argv stores arguments passed while running a file.
+
+// Run in terminal:
+// node app.js Altaf 25
+
+// Access the arguments:
+
+const name = process.argv[2];
+const age = process.argv[3];
+
+console.log("Name:", name);
+console.log("Age:", age);
+
+// OUTPUT:
+// Name: Altaf
+// Age: 25
+
+// IMPORTANT:
+// process.argv[0] = Node.js executable path.
+// process.argv[1] = Current JS file path.
+// process.argv[2] = First user input.
+// process.argv[3] = Second user input.
+
+// All inputs are received as strings.
+
+// Convert string into number:
+// const age = Number(process.argv[3]);
+
+// 2. USING READLINE
+
+// readline is a built-in Node.js module. It allows us to ask questions while the program runs.
+
+// Import readline:
+const readline = require("readline");
+
+// Create input/output interface:
+const rl = readline.createInterface({
+    input: process.stdin,
+    output: process.stdout
+});
+
+// Ask for user input:
+rl.question("Enter your name: ", (username) => {
+
+    // Ask another question:
+    rl.question("Enter your age: ", (userAge) => {
+
+        console.log("Welcome:", username);
+        console.log("Your age:", Number(userAge));
+
+        // Close the input interface:
+        rl.close();
+    });
+});
+
+// 3. IMPORTANT TERMS
+
+// process.argv = Gets command-line arguments.
+
+// readline = Gets interactive user input.
+
+// process.stdin = Reads input from terminal.
+
+// process.stdout = Displays output in terminal.
+
+// rl.question() = Asks the user a question.
+
+// rl.close() = Closes the input interface.
+
+// Number() = Converts string into number.
+
+// 4. DIFFERENCE
+
+// process.argv:
+// Input is provided while running the command.
+
+// Example:
+// node app.js Altaf 25
+
+// readline:
+// Program asks the user for input during execution.
+
+// Example:
+// Enter your name: Altaf
+
+// REMEMBER
+
+// process.argv = Command-line arguments.
+
+// readline = Interactive terminal input.
+
+// Both are useful when building Node.js applications.
