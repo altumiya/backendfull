@@ -269,3 +269,66 @@ function getMessage(name) {
 // Install packages listed in package.json:
 
 // npm install
+
+// 15. WHAT IS NODE_MODULES?
+
+// node_modules stores installed packages.
+
+// Example:
+// express, cors, mongoose and their dependencies.
+
+// It can become a large folder.
+
+// Normally, we do not upload node_modules to GitHub.
+
+// We add it to .gitignore.
+
+// Other developers can recreate it using:
+
+// npm install
+
+// 16. WHAT IS PACKAGE-LOCK.JSON?
+
+// package-lock.json records the exact installed dependency versions and dependency tree.
+
+// It helps maintain consistent installations across different computers.
+
+// Keep package-lock.json in Git.
+
+// 17. WHAT IS NODEMON?
+
+// Nodemon is a development tool.
+
+// Normally, when we change backend code, we need to stop and restart the server manually.
+
+// Nodemon automatically restarts the server whenever it detects file changes.
+
+// It improves development speed.
+
+// 18. INSTALLING NODEMON
+
+// Install Nodemon as a development dependency:
+
+// npm install --save-dev nodemon
+
+// Short form:
+
+// npm i -D nodemon
+
+// WHY DEV DEPENDENCY?
+
+// Nodemon is mainly needed during development, not when running the production application.
+
+// 19. NODE VS NODEMON
+
+// Without Nodemon:
+
+// node server.js
+
+// After changing code, manually restart the server.
+
+// With Nodemon:
+
+// nodemon server.js
+
+// Nodemon automatically restarts the server.
