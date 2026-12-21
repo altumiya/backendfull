@@ -130,3 +130,142 @@ server.listen(5000, () => {
 // POST   /users       → Create a user.
 // PATCH  /users/10    → Update a user.
 // DELETE /users/10    → Delete a user.
+
+// 8. PASSING VARIABLES AND FUNCTIONS
+
+// Variables declared outside the callback can be accessed inside it.
+
+const appName = "My Application";
+
+function getMessage(name) {
+    return `Welcome ${name} to ${appName}`;
+}
+
+// Example:
+
+// const message = getMessage("Altaf");
+// console.log(message);
+
+// Functions help us reuse backend logic.
+
+// In real projects, we separate logic into controllers, services and other modules.
+
+// 9. NODE.JS VS EXPRESS
+
+// Node.js provides the HTTP module to create servers.
+
+// Express is an external framework built for Node.js.
+
+// Express makes backend development easier.
+
+// It provides:
+// - Simple routing.
+// - Middleware.
+// - Request handling.
+// - Response handling.
+// - Error handling.
+
+// Instead of manually handling everything using HTTP, we commonly use Express for MERN applications.
+
+// 10. WHAT ARE EXTERNAL PACKAGES?
+
+// Packages are ready-made code created by developers.
+
+// We install packages when we need extra functionality.
+
+// Examples:
+
+// express  = Backend framework.
+// mongoose = MongoDB interaction.
+// cors     = Cross-origin request handling.
+// dotenv   = Environment variables.
+// bcrypt   = Password hashing.
+// nodemon  = Automatically restarts the server.
+
+// 11. WHAT IS NPM?
+
+// NPM = Node Package Manager.
+
+// It comes with Node.js.
+
+// It helps us:
+// - Install packages.
+// - Remove packages.
+// - Update packages.
+// - Manage project dependencies.
+
+// 12. HOW TO CREATE A NODE.JS PROJECT
+
+// STEP 1:
+// Create a folder named my-backend.
+
+// STEP 2:
+// Open it in VS Code.
+
+// STEP 3:
+// Open the terminal.
+
+// STEP 4:
+// Initialize the project:
+
+// npm init -y
+
+// This creates package.json.
+
+// 13. WHAT IS PACKAGE.JSON?
+
+// package.json stores project information.
+
+// It contains:
+// - Project name.
+// - Version.
+// - Scripts.
+// - Dependencies.
+// - Development dependencies.
+
+// Example package.json:
+
+// {
+//   "name": "my-backend",
+//   "version": "1.0.0",
+//   "scripts": {
+//     "start": "node server.js",
+//     "dev": "nodemon server.js"
+//   },
+//   "dependencies": {
+//     "express": "^5.0.0"
+//   },
+//   "devDependencies": {
+//     "nodemon": "^3.0.0"
+//   }
+// }
+
+// Versions above are illustrative.
+
+// 14. HOW TO INSTALL EXTERNAL PACKAGES
+
+// Install Express:
+
+// npm install express
+
+// Short form:
+
+// npm i express
+
+// This will:
+// 1. Download Express.
+// 2. Create node_modules folder.
+// 3. Add Express to package.json.
+// 4. Update package-lock.json.
+
+// Install multiple packages:
+
+// npm install express cors dotenv mongoose
+
+// Remove a package:
+
+// npm uninstall express
+
+// Install packages listed in package.json:
+
+// npm install
