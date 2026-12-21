@@ -109,3 +109,106 @@ console.log(process.env);      // Environment variables.
 
 // process.exit() = Stops the application.
 // Use carefully.
+
+// 7. BUFFER OBJECT
+
+// Buffer handles binary data.
+
+// Examples: Images, videos and file data.
+
+const data = Buffer.from("Hello Node.js");
+
+console.log(data);             // Buffer data.
+console.log(data.toString());  // Converts to text.
+
+// 8. TIMER FUNCTIONS
+
+// setTimeout() = Executes once after a delay.
+
+setTimeout(() => {
+    console.log("Executed after 2 seconds");
+}, 2000);
+
+// setInterval() = Executes repeatedly.
+
+const timer = setInterval(() => {
+    console.log("Repeating every second");
+}, 1000);
+
+// clearInterval() = Stops the interval.
+
+// clearInterval(timer);
+
+// 9. __dirname AND __filename
+
+// Available in CommonJS modules.
+
+// __dirname = Current file's directory path.
+
+console.log(__dirname);
+
+// __filename = Current file's complete path.
+
+console.log(__filename);
+
+// IMPORTANT:
+// These are module-specific variables, not actual global objects.
+
+// In ES Modules, use import.meta.url and fileURLToPath() to get file paths.
+
+// 10. CONST VS GLOBAL
+
+// const is a JavaScript keyword.
+
+// It declares a block-scoped variable.
+
+// It is NOT a Node.js global object.
+
+const username = "Altaf";
+
+// Cannot reassign:
+// username = "John"; // TypeError
+
+// 11. BROWSER VS NODE.JS GLOBALS
+
+// BROWSER:
+// window = Browser window.
+// document = Access HTML elements.
+// localStorage = Store browser data.
+
+// NODE.JS:
+// global = Global object.
+// process = Application information.
+// Buffer = Binary data.
+// __dirname = Current module directory.
+
+// document and window are not normally available in Node.js.
+
+// 12. IMPORTANT INTERVIEW POINTS
+
+// PATH MODULE:
+// Helps manage file and folder paths.
+
+// GLOBAL OBJECTS:
+// Provide commonly accessible functionality.
+
+// globalThis:
+// Standard global reference.
+
+// process:
+// Provides application and environment information.
+
+// Buffer:
+// Handles binary data.
+
+// console:
+// Displays messages and errors.
+
+// __dirname:
+// Current module directory.
+
+// __filename:
+// Current module file path.
+
+// const:
+// JavaScript variable declaration keyword.
