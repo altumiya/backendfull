@@ -127,3 +127,130 @@ second();
 // 2. first() enters the call stack.
 // 3. first() executes and leaves the stack.
 // 4. second() continues and leaves the stack.
+
+// 7. WHAT ARE NODE.JS APIs?
+
+// Node.js provides APIs to perform operations beyond basic JavaScript.
+
+// Examples:
+
+// setTimeout() = Schedule a callback after a delay.
+// setInterval() = Schedule repeated callbacks.
+// fs          = File system operations.
+// http        = Create HTTP servers.
+// crypto      = Cryptographic operations.
+
+// These APIs help Node.js handle timers, files, network requests and other operations.
+
+// 8. WHAT IS LIBUV?
+
+// Libuv is a library used by Node.js.
+
+// It helps Node.js handle asynchronous operations.
+
+// It provides:
+// 1. Event Loop.
+// 2. Thread Pool.
+// 3. Asynchronous I/O support.
+
+// Some operations use the operating system's asynchronous capabilities.
+// Some operations, such as many filesystem tasks, use Libuv's thread pool.
+
+// IMPORTANT:
+// JavaScript usually executes on one main thread in a standard Node.js application.
+// Libuv helps handle certain operations outside that JavaScript execution thread.
+
+// 9. WHAT IS THE EVENT LOOP?
+
+// Event Loop coordinates asynchronous operations.
+
+// Its job is to check whether callbacks are ready to execute and schedule them when JavaScript can run them.
+
+// SIMPLE FLOW:
+
+// 1. JavaScript code executes in the Call Stack.
+// 2. An asynchronous operation is started.
+// 3. Node.js or the operating system handles the operation.
+// 4. When ready, its callback becomes eligible.
+// 5. Event Loop processes callbacks when the JavaScript thread is available.
+
+// IMPORTANT:
+// Event Loop helps Node.js handle multiple requests efficiently without creating one JavaScript thread
+// for every request.
+
+// 10. WHAT IS THE CALLBACK QUEUE?
+
+// A queue stores callbacks waiting to execute.
+
+// In Node.js, callbacks are handled through different event-loop phases and queues.
+
+// For example:
+// - Timer callbacks.
+// - I/O callbacks.
+// - setImmediate callbacks.
+
+// When the call stack is available, the Event Loop processes eligible callbacks.
+
+// 11. WHAT IS THE MICROTASK QUEUE?
+
+// Microtasks are higher-priority scheduled callbacks processed between event-loop tasks/phases.
+
+// Common examples:
+// 1. Promise.then()
+// 2. Promise.catch()
+// 3. Promise.finally()
+
+// Node.js also has process.nextTick().
+
+// process.nextTick() callbacks are processed before Promise microtasks in normal Node.js execution.
+
+// Example:
+
+console.log("Start");
+
+setTimeout(() => {
+    console.log("Timer");
+}, 0);
+
+Promise.resolve().then(() => {
+    console.log("Promise");
+});
+
+console.log("End");
+
+// OUTPUT:
+// Start
+// End
+// Promise
+// Timer
+
+// WHY?
+// Synchronous code executes first.
+// Promise callback runs as a microtask.
+// Timer callback runs in the timer phase.
+
+// 12. UNDERSTANDING THE COMPLETE FLOW
+
+// Example:
+
+console.log("A");
+
+setTimeout(() => {
+    console.log("B");
+}, 1000);
+
+console.log("C");
+
+// FLOW:
+
+// A → Executes in Call Stack.
+// setTimeout → Schedules timer.
+// C → Executes in Call Stack.
+// Timer becomes ready after its delay.
+// Event Loop processes timer callback.
+// B → Executes.
+
+// OUTPUT:
+// A
+// C
+// B
