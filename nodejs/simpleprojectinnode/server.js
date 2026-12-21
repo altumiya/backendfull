@@ -31,9 +31,11 @@ function serveFile(res, filePath, statusCode = 200) {
 // Create the HTTP server
 const server = http.createServer((req, res) => {
   console.log(`${req.method} ${req.url}`); // Log every request in the terminal
+  const requestUrl = new URL(req.url, `http://${req.headers.host || "localhost"}`);
+  const pathname = requestUrl.pathname;
 
   // 1. Handle POST request from the Contact form
-  if (req.method === "POST" && req.url === "/api/contact") {
+  if (req.method === "POST" && pathname === "/api/contact") {
     let body = "";
 
     // Node reads incoming data in chunks (streams)
@@ -62,10 +64,10 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // 2. Serve static files from /public (CSS & JS)
-  if (req.url.startsWith("/public/")) {
-    const safePath = path.normalize(req.url).replace(/^(\.\.[\/\\])+/, "");
-    const filePath = path.join(__dirname, safePath);
+  // 2. Serve CSS and JavaScript from publiccssandscript at /public/.
+  if (req.method === "GET" && pathname.startsWith("/public/")) {
+    const assetName = path.basename(pathname);
+    const filePath = path.join(__dirname, "publiccssandscript", assetName);
     serveFile(res, filePath);
     return;
   }
@@ -78,12 +80,12 @@ const server = http.createServer((req, res) => {
     "/contact": "contact.html",
   };
 
-  const pageFile = routes[req.url];
+  const pageFile = routes[pathname];
 
-  if (pageFile) {
-    serveFile(res, path.join(__dirname, "views", pageFile));
+  if (req.method === "GET" && pageFile) {
+    serveFile(res, path.join(__dirname, "viewspages", pageFile));
   } else {
-    serveFile(res, path.join(__dirname, "views", "404.html"), 404);
+    serveFile(res, path.join(__dirname, "viewspages", "errorpage.html"), 404);
   }
 });
 
