@@ -13,6 +13,7 @@ if (contactForm) {
     };
 
     try {
+        //Sends an HTTP POST request to server.js (Route A)
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -20,6 +21,8 @@ if (contactForm) {
       });
 
       const result = await response.json();
+
+      // Display the server's reply directly on the page without reloading
       statusText.textContent = result.message;
 
       if (result.success) {
