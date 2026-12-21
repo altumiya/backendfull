@@ -114,3 +114,148 @@ const server = http.createServer((req, res) => {
 
             return res.end("Unsupported content type");
         }
+
+        // 6. RECEIVE DATA USING CHUNKS
+
+        // req is a Readable Stream.
+        // Incoming data can arrive in multiple chunks.
+        // Each chunk is a Buffer.
+
+        let chunks = [];
+        let totalBytes = 0;
+        let tooLarge = false;
+
+        req.on("data", (chunk) => {
+
+            // chunk = Piece of incoming data.
+            // chunk.length = Size of that piece in bytes.
+
+            totalBytes += chunk.length;
+
+            // Limit request body to 1 MB.
+
+            if (totalBytes > 1000000) {
+                tooLarge = true;
+                chunks = [];
+                return;
+            }
+
+            chunks.push(chunk);
+        });
+
+        // 7. HANDLE COMPLETE REQUEST DATA
+
+        // end event runs when all request data is received.
+
+        req.on("end", () => {
+
+            if (tooLarge) {
+                res.writeHead(413, {
+                    "Content-Type": "text/plain"
+                });
+
+                return res.end("Request too large");
+            }
+
+            // Buffer.concat combines all received chunks.
+
+            const buffer = Buffer.concat(chunks);
+
+            // toString converts Buffer into readable text.
+
+            const formData = buffer.toString("utf8");
+
+            console.log("Raw form data:", formData);
+
+            // 8. EXTRACT FORM DATA
+
+            // URLSearchParams extracts submitted form values.
+
+            const params = new URLSearchParams(formData);
+
+            const name = params.get("name");
+            const email = params.get("email");
+
+            // trim() removes unnecessary spaces.
+
+            if (!name?.trim() || !email?.trim()) {
+
+                res.writeHead(400, {
+                    "Content-Type": "text/plain"
+                });
+
+                return res.end("Name and email required");
+            }
+
+            // Create JavaScript object from submitted data.
+
+            const user = {
+                name: name.trim(),
+                email: email.trim()
+            };
+
+            console.log("Submitted user:", user);
+
+            // 9. SAVE DATA USING METHOD 1: appendFile()
+
+            // appendFile:
+            // Creates file if it doesn't exist.
+            // Adds new data without deleting old data.
+
+            // JSON.stringify converts object into JSON string.
+
+            const record = JSON.stringify(user) + "\n";
+
+            fs.appendFile("submissions.txt", record, (err) => {
+
+                if (err) {
+                    res.writeHead(500, {
+                        "Content-Type": "text/plain"
+                    });
+
+                    return res.end("Unable to save data");
+                }
+
+                // 201 = Resource successfully created.
+
+                res.writeHead(201, {
+                    "Content-Type": "text/html; charset=utf-8"
+                });
+
+                // Send response and finish request.
+
+                res.end("<h2>Form submitted successfully!</h2>");
+            });
+
+            // 10. ALTERNATIVE METHOD 2: WRITE STREAM
+
+            // createWriteStream() writes data into a file.
+            // flags: "a" means append instead of overwrite.
+
+            // USE THIS INSTEAD OF appendFile(), NOT TOGETHER.
+
+            /*
+            const writeStream = fs.createWriteStream(
+                "submissions.txt",
+                { flags: "a" }
+            );
+
+            writeStream.on("error", (err) => {
+                console.log("File error:", err);
+            });
+
+            writeStream.on("finish", () => {
+                res.writeHead(201, {
+                    "Content-Type": "text/plain"
+                });
+
+                res.end("Data saved successfully");
+            });
+
+            writeStream.end(record);
+            */
+
+        });
+
+        return;
+    }
