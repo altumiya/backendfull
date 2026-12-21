@@ -621,3 +621,288 @@ fetch("http://localhost:5000/api/message")
 // console.log(greetUser());
 
 // Use "type": "module" in package.json to enable ES modules in Node.js.
+
+// 1. WHAT ARE NODE.JS CORE MODULES?
+
+// Core modules are built-in modules provided by Node.js. We do not need to install them using npm.
+
+// They provide ready-made functionality.
+
+// IMPORTANT CORE MODULES:
+
+// 1. fs      = Work with files and folders.
+// 2. path    = Work with file and folder paths.
+// 3. os      = Get operating system information.
+// 4. http    = Create HTTP servers.
+// 5. events  = Work with custom events.
+// 6. crypto  = Perform encryption and hashing.
+// 7. url     = Work with URLs.
+// 8. stream  = Handle data in chunks.
+// 9. util    = Provides useful utility functions.
+// 10. buffer = Handle binary data.
+
+// 2. HOW TO IMPORT CORE MODULES
+
+// Using CommonJS:
+
+const fs = require("fs");
+const path = require("path");
+const os = require("os");
+
+// Using ES Modules:
+
+// import fs from "node:fs";
+// import path from "node:path";
+
+// The node: prefix explicitly identifies a built-in module.
+
+// 3. IMPORTANT CORE MODULE EXAMPLES
+
+// FILE SYSTEM (fs)
+// Used to create, read, update and delete files.
+
+// const fs = require("fs");
+// fs.writeFileSync("data.txt", "Hello Node.js");
+// console.log(fs.readFileSync("data.txt", "utf8"));
+
+// PATH
+// Used to work with file and folder paths.
+
+// const path = require("path");
+// console.log(path.join("uploads", "image.png"));
+
+// OS
+// Provides information about the operating system.
+
+// const os = require("os");
+// console.log(os.platform()); // Operating system
+// console.log(os.cpus());     // CPU information
+// console.log(os.freemem());  // Free memory
+
+// HTTP
+// Used to create HTTP servers.
+
+// const http = require("http");
+// const server = http.createServer((req, res) => {
+//     res.end("Hello from Node.js");
+// });
+// server.listen(5000);
+
+// EVENTS
+// Allows us to create and handle custom events.
+
+// const EventEmitter = require("events");
+// const emitter = new EventEmitter();
+// emitter.on("welcome", () => console.log("Welcome!"));
+// emitter.emit("welcome");
+
+// 4. TYPES OF NODE.JS MODULES
+
+// There are three common categories:
+
+// 1. CORE MODULES:
+//    Already provided by Node.js.
+//    Example: fs, path, os, http.
+
+// 2. LOCAL MODULES:
+//    Modules created by us in our project.
+//    Example: utils.js, user.js, config.js.
+
+// 3. THIRD-PARTY MODULES:
+//    Packages installed using NPM.
+//    Example: express, mongoose, bcrypt, cors.
+
+// Example:
+// npm install express
+// const express = require("express");
+
+// 5. WHAT ARE GLOBAL OBJECTS?
+
+// Global objects are available throughout the Node.js environment without importing them.
+
+// IMPORTANT NODE.JS GLOBALS:
+
+// 1. global
+// 2. globalThis
+// 3. console
+// 4. process
+// 5. Buffer
+// 6. setTimeout()
+// 7. setInterval()
+
+// 6. GLOBAL OBJECT (global)
+
+// global is Node.js's global object.
+
+// Properties added to it can be accessed globally.
+
+// Example:
+
+// global.username = "Altaf";
+// console.log(global.username);
+
+// globalThis is the standard global reference.
+
+// console.log(globalThis === global); // true in Node.js
+
+// 7. CONSOLE OBJECT
+
+// console is a global object used for output.
+
+// console.log()   = Displays normal information.
+// console.error() = Displays errors.
+// console.warn()  = Displays warnings.
+// console.table() = Displays data in table format.
+// console.time()  = Starts a timer.
+// console.timeEnd() = Stops and displays the timer.
+
+// Example:
+
+// console.log("Hello Node.js");
+// console.error("Something went wrong");
+// console.warn("Warning message");
+
+// 8. JAVASCRIPT CONSOLE VS NODE.JS CONSOLE
+
+// BROWSER JAVASCRIPT CONSOLE:
+
+// Runs inside browser Developer Tools.
+
+// Used to:
+// - Test JavaScript.
+// - Inspect HTML elements.
+// - Debug frontend code.
+// - Access browser objects like window and document.
+
+// NODE.JS CONSOLE:
+
+// Runs inside the terminal.
+
+// Used to:
+// - Test backend JavaScript.
+// - Display server information.
+// - Debug backend code.
+// - Display errors and application logs.
+
+// IMPORTANT:
+
+// Both use the console object.
+// console.log() works in both environments.
+
+// The main difference is their runtime environment.
+
+// Browser:
+// console.log("Browser JavaScript");
+
+// Node.js:
+// console.log("Node.js JavaScript");
+
+// 9. PROCESS OBJECT
+
+// process is a Node.js global object.
+
+// It provides information about the running application.
+
+// Common properties and methods:
+
+// process.version  = Node.js version.
+// process.platform = Operating system.
+// process.cwd()    = Current working directory.
+// process.argv     = Command-line arguments.
+// process.env      = Environment variables.
+// process.exit()   = Stops the application.
+
+// Example:
+
+// console.log(process.version);
+// console.log(process.platform);
+// console.log(process.cwd());
+
+// 10. BUFFER OBJECT
+
+// Buffer handles binary data in Node.js.
+
+// Binary data includes images, videos and files.
+
+// Example:
+
+// const data = Buffer.from("Hello");
+// console.log(data);
+// console.log(data.toString());
+
+// Useful when working with files, uploads and streams.
+
+// 11. __dirname AND __filename
+
+// These are available in CommonJS modules.
+
+// __dirname = Current file's directory path.
+
+// __filename = Current file's complete path.
+
+// Example:
+
+// console.log(__dirname);
+// console.log(__filename);
+
+// IMPORTANT:
+// They are module-scoped variables, not actual global objects.
+
+// In ES Modules, use import.meta.url and fileURLToPath() when you need file paths.
+
+// 12. COMMONJS MODULE VARIABLES
+
+// require()      = Imports CommonJS modules.
+// module         = Represents the current module.
+// module.exports = Exports code from a module.
+// exports        = Shortcut for module.exports.
+
+// IMPORTANT:
+// These are provided to each CommonJS module. They are not true global objects.
+
+// 13. BROWSER GLOBALS VS NODE.JS GLOBALS
+
+// BROWSER:
+// window   = Represents the browser window.
+// document = Allows access to HTML elements.
+// localStorage = Stores browser data.
+
+// NODE.JS:
+// global   = Node.js global object.
+// process  = Application information.
+// Buffer   = Binary data handling.
+// fs       = File system operations.
+
+// window and document are not normally available in the Node.js backend environment.
+
+// 14. IMPORTANT POINTS TO REMEMBER
+
+// Core modules = Built-in Node.js functionality.
+
+// Local modules = Files created in our project.
+
+// Third-party modules = Packages installed using NPM.
+
+// global = Node.js global object.
+
+// globalThis = Standard way to access global scope.
+
+// console = Displays messages and errors.
+
+// process = Provides application information.
+
+// Buffer = Handles binary data.
+
+// fs = Handles files and folders.
+
+// path = Handles file paths.
+
+// http = Creates HTTP servers.
+
+// require = Imports CommonJS modules.
+
+// module.exports = Exports CommonJS modules.
+
+// __dirname = Current directory of the module.
+
+// __filename = Current file path.
