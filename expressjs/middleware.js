@@ -837,3 +837,6 @@
 // 404 = Resource not found.
 
 // 500 = Internal server error.
+
+// Express 5 automatically forwards rejected promises from asynchronous route handlers
+//  and middleware to error handling. Express 4 requires explicit error forwarding, such as try/catch with next(error)
