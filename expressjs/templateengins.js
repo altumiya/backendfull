@@ -321,3 +321,234 @@ app.get("/contact", (req, res) => {
 // http://localhost:8000/contact
 
 // Express renders contact.ejs.
+
+// 13. CREATE POST ROUTE TO RECEIVE FORM DATA
+
+// POST = Receive submitted form information.
+
+// server.js
+
+app.post("/contact", (req, res) => {
+
+    // Extract submitted values.
+    const username = req.body.username;
+    const email = req.body.email;
+
+    // Basic server-side validation.
+    if (!username || !email) {
+
+        return res.status(400).render("contact", {
+            error: "Please enter all required details"
+        });
+
+    }
+
+    // Send data to another EJS page.
+    res.render("thankyou", {
+        username: username,
+        email: email
+    });
+
+});
+
+// thankyou.ejs
+
+/*
+<!DOCTYPE html>
+<html>
+<body>
+
+    <h1>Thank you, <%= username %>!</h1>
+
+    <p>Your enquiry was submitted successfully.</p>
+
+    <p>Email: <%= email %></p>
+
+</body>
+</html>
+*/
+
+// FLOW:
+//
+// Browser
+//    |
+//    v
+// GET /contact
+//    |
+//    v
+// contact.ejs displayed
+//    |
+//    v
+// User submits form
+//    |
+//    v
+// POST /contact
+//    |
+//    v
+// express.urlencoded() reads form data
+//    |
+//    v
+// req.body contains data
+//    |
+//    v
+// res.render("thankyou", data)
+//    |
+//    v
+// thankyou.ejs displayed
+
+// 14. PASS AN OBJECT TO EJS
+
+// server.js
+
+app.get("/user", (req, res) => {
+
+    const user = {
+        name: "Altaf",
+        age: 30,
+        city: "Mumbai"
+    };
+
+    res.render("user", {
+        user: user
+    });
+
+});
+
+// user.ejs
+
+/*
+<h1>User Details</h1>
+
+<p>Name: <%= user.name %></p>
+
+<p>Age: <%= user.age %></p>
+
+<p>City: <%= user.city %></p>
+*/
+
+// You can directly write:
+
+// res.render("user", { user });
+
+// 15. PASS AN ARRAY TO EJS
+
+// server.js
+
+app.get("/products", (req, res) => {
+
+    const products = [
+        {
+            name: "Laptop",
+            price: 50000
+        },
+        {
+            name: "Mobile",
+            price: 20000
+        },
+        {
+            name: "Keyboard",
+            price: 1500
+        }
+    ];
+
+    res.render("products", {
+        products
+    });
+
+});
+
+// products.ejs
+
+/*
+<h1>Products</h1>
+
+<p><%= products[0].name %></p>
+
+<p><%= products[0].price %></p>
+*/
+
+// This displays the first product.
+
+// But what if there are 100 products?
+
+// Use a LOOP.
+
+// 16. USE FOR LOOP IN EJS
+
+// products.ejs
+
+/*
+<h1>Product List</h1>
+
+<% for (let i = 0; i < products.length; i++) { %>
+
+    <h3><%= products[i].name %></h3>
+
+    <p>Price: ₹<%= products[i].price %></p>
+
+<% } %>
+*/
+
+// HOW IT WORKS:
+
+// <% %> executes the JavaScript loop.
+
+// <%= %> displays the product information.
+
+// EJS repeats the HTML for each array item.
+
+// 17. USE forEach() LOOP IN EJS
+
+// Another way to loop through arrays.
+
+// products.ejs
+
+/*
+<% products.forEach((product) => { %>
+
+    <h3><%= product.name %></h3>
+
+    <p>₹<%= product.price %></p>
+
+<% }) %>
+*/
+
+// forEach() processes every array element.
+
+// product contains the current array object.
+
+// 18. APPLY CONDITIONS IN EJS
+
+// We can use normal JavaScript conditions.
+
+// Example:
+
+// server.js
+
+app.get("/profile", (req, res) => {
+
+    res.render("profile", {
+        isLoggedIn: true,
+        username: "Altaf"
+    });
+
+});
+
+// profile.ejs
+
+/*
+<% if (isLoggedIn) { %>
+
+    <h1>Welcome, <%= username %></h1>
+
+<% } else { %>
+
+    <h1>Please Login</h1>
+
+<% } %>
+*/
+
+// EJS executes the condition.
+
+// If true, first HTML block appears.
+// If false, else block appears.
