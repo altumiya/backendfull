@@ -552,3 +552,179 @@ app.get("/profile", (req, res) => {
 
 // If true, first HTML block appears.
 // If false, else block appears.
+
+// 19. CHECK IF AN ARRAY IS EMPTY
+
+// Example:
+
+/*
+<% if (products.length > 0) { %>
+
+    <h1>Available Products</h1>
+
+    <% products.forEach((product) => { %>
+
+        <p><%= product.name %></p>
+
+    <% }) %>
+
+<% } else { %>
+
+    <h1>No Products Available</h1>
+
+<% } %>
+*/
+
+// Useful for:
+// Empty cart.
+// No search results.
+// No available bookings.
+// No products.
+
+// 20. USE ELSE IF IN EJS
+
+// Example:
+
+/*
+<% if (role === "admin") { %>
+
+    <h1>Admin Dashboard</h1>
+
+<% } else if (role === "user") { %>
+
+    <h1>User Dashboard</h1>
+
+<% } else { %>
+
+    <h1>Guest Dashboard</h1>
+
+<% } %>
+*/
+
+// EJS supports normal JavaScript conditions.
+
+// 21. CREATE REUSABLE PARTIALS
+
+// What are partials?
+
+// Partials are reusable pieces of HTML.
+
+// Examples:
+// Header
+// Footer
+// Navbar
+// Sidebar
+
+// WHY USE THEM?
+
+// Instead of writing the same header
+// on every page, write it once.
+
+// Folder structure:
+//
+// views/
+// |
+// |-- home.ejs
+// |
+// |-- partials/
+//     |-- header.ejs
+//     |-- footer.ejs
+
+// partials/header.ejs
+
+/*
+<header>
+    <h1>My Website</h1>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/contact">Contact</a>
+    </nav>
+</header>
+*/
+
+// partials/footer.ejs
+
+/*
+<footer>
+    <p>Copyright 2026</p>
+</footer>
+*/
+
+// Use them inside home.ejs:
+
+/*
+<%- include("partials/header") %>
+
+<h1>Welcome to my website</h1>
+
+<%- include("partials/footer") %>
+*/
+
+// IMPORTANT:
+// Use <%- include() %> because the included HTML should be inserted as HTML, not escaped as text.
+
+// 22. PASS DATA TO PARTIALS
+
+// You can also send data to a partial.
+
+// Example:
+
+/*
+<%- include("partials/header", {
+    title: "Home Page"
+}) %>
+*/
+
+// Inside header.ejs:
+
+/*
+<title><%= title %></title>
+*/
+
+// This allows the same partial to display different data on different pages.
+
+// 23. GLOBAL DATA USING app.locals
+
+// Sometimes we need common data on every EJS page.
+
+// Example:
+// Website name.
+// Company name.
+// Copyright information.
+
+// Use app.locals.
+
+// server.js
+
+app.locals.websiteName = "Jungle Wild Safari";
+
+// Now every rendered EJS template can access:
+
+// <%= websiteName %>
+
+// app.locals = Available across the application.
+
+// 24. REQUEST-SPECIFIC DATA USING res.locals
+
+// res.locals stores data for the current request.
+
+// Example:
+
+// app.use((req, res, next) => {
+//
+//     res.locals.currentYear = new Date().getFullYear();
+//
+//     next();
+//
+// });
+
+// Now every EJS page rendered during this request
+// can access:
+
+// <%= currentYear %>
+
+// DIFFERENCE:
+//
+// app.locals = Application-wide data.
+// res.locals = Data available for one request.
