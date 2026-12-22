@@ -915,3 +915,191 @@ app.use("/products", productRoutes);
 // res.render() uses the configured template engine.
 
 // It is not the same as sending an existing HTML file.
+
+
+// 31. IMPORTANT SECURITY POINTS
+
+// 1. Use <%= %> for user-submitted text.
+
+// 2. Avoid displaying untrusted content using <%- %>.
+
+// 3. Validate form data on the server.
+
+// 4. Never trust browser-side validation alone.
+
+// 5. Never allow users to choose arbitrary EJS filenames.
+
+// 6. Do not expose passwords or secret information through template variables.
+
+// 7. Use authentication middleware for protected pages.
+
+// 8. Use CSRF protection when appropriate for cookie-based authentication and form submissions.
+
+// 32. COMMON EJS ERRORS
+
+// ERROR 1:
+// Failed to lookup view.
+
+// REASON:
+// Wrong folder path or missing EJS file.
+
+// SOLUTION:
+// Check app.set("views", ...).
+
+// ERROR 2:
+// Cannot read properties of undefined.
+
+// REASON:
+// Variable was not passed from the route.
+
+// SOLUTION:
+// Check res.render() data.
+
+// ERROR 3:
+// req.body is undefined.
+
+// REASON:
+// Form body middleware is missing or registered too late.
+
+// SOLUTION:
+// app.use(express.urlencoded({ extended: true }));
+
+// ERROR 4:
+// CSS is not loading.
+
+// REASON:
+// Static middleware or CSS path is incorrect.
+
+// SOLUTION:
+// Check express.static() and stylesheet URL.
+
+// ERROR 5:
+// Unexpected token in EJS.
+
+// REASON:
+// Incorrect <% %> syntax or missing closing tag.
+
+// SOLUTION:
+// Check all EJS opening and closing tags.
+
+// 33. COMPLETE EJS REQUEST FLOW
+
+// Browser requests a page.
+//          |
+//          v
+// Express receives GET request.
+//          |
+//          v
+// Route executes.
+//          |
+//          v
+// Route passes data using res.render().
+//          |
+//          v
+// EJS receives HTML template + data.
+//          |
+//          v
+// EJS generates final HTML.
+//          |
+//          v
+// Express sends HTML to browser.
+//          |
+//          v
+// Browser displays the page.
+
+// 34. INTERVIEW REVISION
+
+// Q: What is a template engine?
+
+// A: A tool that generates dynamic HTML using data.
+
+// Q: What is EJS?
+
+// A: Embedded JavaScript Templates. It allows JavaScript
+//    inside HTML templates.
+
+// Q: How do you install EJS?
+
+// A: npm install ejs
+
+// Q: How do you configure EJS?
+
+// A: app.set("view engine", "ejs");
+
+// Q: How do you change the views folder?
+
+// A: app.set("views", path.join(__dirname, "templates"));
+
+// Q: What is res.render()?
+
+// A: It renders a template and sends generated HTML.
+
+// Q: How do you pass data to EJS?
+
+// A: res.render("home", { username: "Altaf" });
+
+// Q: How do you display a variable?
+
+// A: <%= username %>
+
+// Q: How do you execute JavaScript?
+
+// A: <% JavaScript code %>
+
+// Q: How do you output unescaped HTML?
+
+// A: <%- htmlContent %>
+
+// Q: How do you apply loops?
+
+// A: Use for, forEach() or other JavaScript loops.
+
+// Q: How do you apply conditions?
+
+// A: Use if, else if and else.
+
+// Q: What are partials?
+
+// A: Reusable template components such as header and footer.
+
+// Q: Difference between app.locals and res.locals?
+
+// A: app.locals is application-wide.
+//    res.locals is request-specific.
+
+// Q: Difference between sendFile and render?
+
+// A: sendFile sends an existing file.
+//    render processes a template using data.
+
+// FINAL SUMMARY
+
+// EJS = Dynamic HTML generation.
+
+// npm install ejs = Install EJS.
+
+// app.set("view engine", "ejs") = Configure EJS.
+
+// app.set("views", ...) = Set template folder.
+
+// res.render() = Render EJS page.
+
+// <%= %> = Display escaped value.
+
+// <% %> = Execute JavaScript.
+
+// <%- %> = Output unescaped HTML.
+
+// if / else = Conditions.
+
+// for / forEach = Loops.
+
+// include() = Reuse partials.
+
+// app.locals = Global template data.
+
+// res.locals = Request-specific template data.
+
+// express.urlencoded() = Read form data.
+
+// express.static() = Serve CSS and images.
