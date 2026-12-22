@@ -248,3 +248,196 @@ app.get("/", (req, res) => {
 
 // required
 // Makes the browser check that the field is filled.
+
+// 7. UNDERSTANDING MIDDLEWARE
+
+// Middleware is a function that executes between receiving a request and sending a response.
+
+// Express uses middleware for:
+// 1. Reading form data.
+// 2. Serving static files.
+// 3. Authentication.
+// 4. Logging.
+// 5. Error handling.
+
+// Middleware syntax:
+
+// app.use(middlewareFunction);
+
+// EXPRESS URL-ENCODED MIDDLEWARE:
+
+app.use(express.urlencoded({ extended: true }));
+
+// WHY IS THIS IMPORTANT?
+
+// HTML forms send data to the server.
+
+// Express needs to understand that form data.
+
+// express.urlencoded() reads URL-encoded form data.
+
+// After this middleware, access form data using:
+
+// req.body
+
+// Without it, req.body may be undefined.
+
+// IMPORTANT:
+// Register middleware BEFORE the routes that need it.
+
+// 8. HANDLE FORM SUBMISSION USING POST
+
+// When the user submits the form:
+
+// Browser sends POST request to /submit.
+
+// Express receives the request.
+
+// express.urlencoded() reads the form data.
+
+// req.body contains the submitted values.
+
+// Example POST route:
+
+app.post("/submit", (req, res) => {
+
+    // Read submitted form values.
+    const username = req.body.username;
+
+    const email = req.body.email;
+
+    // Display data in the terminal.
+    console.log("Name:", username);
+    console.log("Email:", email);
+
+    // Send response to browser.
+    res.send(`
+        <h1>Form Submitted Successfully!</h1>
+        <p>Welcome, ${escapeHTML(username)}!</p>
+        <p>Email: ${escapeHTML(email)}</p>
+    `);
+
+});
+
+// IMPORTANT:
+
+// GET request:
+// Usually used to request a page or information.
+
+// POST request:
+// Usually used to submit information.
+
+// req.body:
+// Contains submitted form data.
+
+// res.send():
+// Sends the response to the browser.
+
+// 9. BASIC HTML OUTPUT SAFETY
+
+// Never directly trust data submitted by users.
+
+// A user could submit HTML or JavaScript code.
+
+// escapeHTML() converts special characters
+// into safe HTML entities.
+
+function escapeHTML(value = "") {
+
+    return String(value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+
+}
+
+// This helps prevent user-submitted HTML from being interpreted as executable markup.
+
+// Also validate form data on the server.
+
+// Browser-side required fields alone are not enough.
+
+// 10. CREATE A 404 PAGE
+
+// What is a 404 error?
+
+// HTTP 404 = Page Not Found.
+
+// Example:
+
+// http://localhost:8000/unknown-page
+
+// The requested URL does not exist.
+
+// Why create a custom 404 page?
+
+// 1. Better user experience.
+// 2. Shows a clear error message.
+// 3. Allows users to return to the homepage.
+// 4. Makes the website look professional.
+
+// Create a file:
+
+// views/404.html
+
+/*
+<!DOCTYPE html>
+<html>
+<head>
+    <title>404 - Page Not Found</title>
+</head>
+
+<body>
+
+    <h1>404 - Page Not Found</h1>
+
+    <p>Sorry, the page you requested does not exist.</p>
+
+    <a href="/">Go Back Home</a>
+
+</body>
+</html>
+*/
+
+// 11. CREATE A FUNCTION FOR THE 404 PAGE
+
+// Instead of writing the same response repeatedly, create one reusable function.
+
+// This function handles unknown URLs.
+
+function show404Page(req, res) {
+
+    res.status(404).sendFile(
+        NOT_FOUND_PAGE,
+        (error) => {
+
+            // Fallback if the 404 HTML file is missing.
+            if (error) {
+
+                res.status(404).send(
+                    "<h1>404 - Page Not Found</h1>"
+                );
+
+            }
+
+        }
+    );
+
+}
+
+// Register the 404 function as middleware.
+
+app.use(show404Page);
+
+// VERY IMPORTANT:
+
+// Add this AFTER all your valid routes.
+
+// Express checks routes from top to bottom.
+
+// If no route matches, this function executes.
+
+// If you place it before your routes, valid URLs may also show the 404 page.
