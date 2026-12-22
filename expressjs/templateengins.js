@@ -139,3 +139,185 @@ app.listen(PORT, () => {
 // app.set("views", ...) tells Express where EJS files are stored.
 
 // By default, Express looks inside the views folder.
+
+// 7. HOW TO CHANGE THE VIEWS FOLDER NAME?
+
+// Suppose you want to use "templates" instead of "views".
+
+// Folder structure:
+//
+// project/
+// |
+// |-- server.js
+// |
+// |-- templates/
+//     |-- home.ejs
+
+// Change this:
+
+// app.set("views", path.join(__dirname, "views"));
+
+// To this:
+
+// app.set("views", path.join(__dirname, "templates"));
+
+// That's it!
+
+// IMPORTANT:
+// The folder name can be anything. The template extension should remain .ejs.
+
+// 8. WHAT IS res.render()?
+
+// res.render() renders an EJS file and sends the generated HTML to the browser.
+
+// Syntax:
+
+// res.render("filename", { data });
+
+// Example:
+
+app.get("/", (req, res) => {
+
+    res.render("home");
+
+});
+
+// Express looks for:
+// views/home.ejs
+
+// You don't need to write the .ejs extension when the view engine is configured.
+
+// 9. PASS DATA FROM ROUTE TO EJS
+
+// server.js
+
+app.get("/home", (req, res) => {
+
+    res.render("home", {
+
+        username: "Altaf",
+        title: "My Website"
+
+    });
+
+});
+
+// home.ejs
+
+/*
+<!DOCTYPE html>
+<html>
+<head>
+    <title><%= title %></title>
+</head>
+
+<body>
+
+    <h1>Welcome, <%= username %></h1>
+
+</body>
+</html>
+*/
+
+// OUTPUT:
+// Welcome, Altaf
+
+// The route sends data.
+// EJS receives data.
+// EJS replaces variables with actual values.
+
+// 10. EJS IMPORTANT SYNTAX
+
+// <%= variable %>
+// Displays a value with HTML escaping.
+
+// Example:
+// <h1><%= username %></h1>
+
+// <% code %>
+// Executes JavaScript without displaying its result.
+
+// Example:
+// <% const age = 25; %>
+
+// <%- variable %>
+// Outputs unescaped HTML.
+
+// Example:
+// <%- htmlContent %>
+
+// IMPORTANT:
+// Use <%= %> for normal user-provided data.
+// Use <%- %> only for trusted HTML.
+
+// <%- %> can introduce XSS vulnerabilities when used with untrusted user input.
+
+// <%# comment %>
+// Adds a comment inside an EJS template.
+
+// 11. CREATE A SIMPLE FORM USING EJS
+
+// Create contact.ejs inside views.
+
+/*
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Contact Form</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+    <h1>Contact Us</h1>
+
+    <% if (error) { %>
+        <p style="color:red"><%= error %></p>
+    <% } %>
+
+    <form action="/contact" method="POST">
+
+        <input
+            type="text"
+            name="username"
+            placeholder="Enter your name"
+            required
+        >
+
+        <input
+            type="email"
+            name="email"
+            placeholder="Enter your email"
+            required
+        >
+
+        <button type="submit">
+            Submit
+        </button>
+
+    </form>
+
+</body>
+</html>
+*/
+
+// 12. CREATE GET ROUTE TO DISPLAY FORM
+
+// GET = Display the form.
+
+// server.js
+
+app.get("/contact", (req, res) => {
+
+    res.render("contact", {
+        error: null
+    });
+
+});
+
+// Visit:
+// http://localhost:8000/contact
+
+// Express renders contact.ejs.
