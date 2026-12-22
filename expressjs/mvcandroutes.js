@@ -791,3 +791,263 @@
 // Final URL becomes:
 
 // GET http://localhost:3000/api/products/search?q=laptop
+
+
+// 13. TEST YOUR MVC APPLICATION
+
+// Start server:
+
+// node server.js
+
+// OR install nodemon:
+
+// npm install --save-dev nodemon
+
+// Run:
+
+// npx nodemon server.js
+
+
+// TEST 1: CHECK SERVER
+
+// GET http://localhost:3000/
+
+// Expected:
+// MVC Test Application is working!
+
+
+// TEST 2: GET ALL PRODUCTS
+
+// GET http://localhost:3000/api/products
+
+// Expected:
+// Returns all products from products.json.
+
+
+// TEST 3: GET SINGLE PRODUCT
+
+// GET http://localhost:3000/api/products/1
+
+// Expected:
+// Returns product having ID 1.
+
+
+// TEST 4: CREATE PRODUCT
+
+// POST http://localhost:3000/api/products
+
+// Select Body > raw > JSON in Postman.
+
+// Send:
+
+// {
+//     "name": "Mouse",
+//     "price": 800,
+//     "category": "Electronics"
+// }
+
+// Expected:
+// New product is added to products.json.
+
+
+// TEST 5: UPDATE PRODUCT
+
+// PUT http://localhost:3000/api/products/1
+
+// Body:
+
+// {
+//     "name": "Gaming Laptop",
+//     "price": 65000,
+//     "category": "Electronics"
+// }
+
+// Expected:
+// Product with ID 1 is updated.
+
+
+// TEST 6: PARTIAL UPDATE
+
+// PATCH http://localhost:3000/api/products/1
+
+// Body:
+
+// {
+//     "price": 70000
+// }
+
+// Expected:
+// Only the price changes.
+// Other product details remain unchanged.
+
+
+// TEST 7: DELETE PRODUCT
+
+// DELETE http://localhost:3000/api/products/1
+
+// Expected:
+// Product with ID 1 is removed from JSON file.
+
+
+// 14. WHAT IS A SEARCH API?
+
+// A search API allows users to find specific records.
+
+// Example:
+
+// GET /api/products/search?q=mobile
+
+// Here:
+// search = Search route.
+// q = Query parameter.
+// mobile = Search keyword.
+
+// In Express:
+
+// req.query.q
+
+// The controller receives the keyword.
+// The Model searches product names and categories.
+
+// Other examples:
+
+// /api/products/search?q=laptop
+// /api/products/search?q=electronics
+// /api/products/search?q=furniture
+
+// We used JavaScript includes() for basic searching.
+
+// In MongoDB, searching can be performed using:
+// find()
+// $regex
+// text indexes
+
+
+// 15. MULTIPLE DYNAMIC PARAMETERS
+
+// You can have more than one dynamic parameter.
+
+// Example:
+
+// router.get(
+//     '/users/:userId/orders/:orderId',
+//     (req, res) => {
+
+//         const userId = req.params.userId;
+//         const orderId = req.params.orderId;
+
+//         res.json({
+//             userId,
+//             orderId
+//         });
+
+//     }
+// );
+
+// URL:
+
+// GET /users/10/orders/500
+
+// req.params.userId = 10
+// req.params.orderId = 500
+
+
+// 16. STATUS CODES IMPORTANT FOR API DEVELOPMENT
+
+// 200 = OK / Successful request.
+// 201 = Resource created successfully.
+// 204 = Successful request with no response body.
+// 400 = Bad request / Invalid input.
+// 401 = User not authenticated.
+// 403 = Access forbidden.
+// 404 = Resource or route not found.
+// 500 = Internal server error.
+
+// Example:
+
+// res.status(200).json({ message: "Success" });
+
+// res.status(201).json({ message: "Created" });
+
+// res.status(404).json({ message: "Not found" });
+
+
+// 17. IMPORTANT THINGS TO REMEMBER
+
+// 1. MVC separates application responsibilities.
+
+// 2. Model handles data and database operations.
+
+// 3. View handles the user interface.
+
+// 4. Controller handles request processing and business logic.
+
+// 5. Routes connect URLs with controllers.
+
+// 6. Dynamic routes use :parameter.
+
+// 7. req.params reads dynamic URL values.
+
+// 8. req.query reads query string values.
+
+// 9. req.body reads submitted request data.
+
+// 10. express.json() parses incoming JSON.
+
+// 11. express.Router() creates separate route files.
+
+// 12. app.use() connects middleware and routers.
+
+// 13. GET reads data.
+
+// 14. POST creates data.
+
+// 15. PUT updates/replaces data.
+
+// 16. PATCH partially updates data.
+
+// 17. DELETE removes data.
+
+// 18. Postman helps test APIs.
+
+// 19. JSON files are useful for practice, not ideal for production database operations.
+
+// 20. Always validate incoming data.
+
+// 21. Use try/catch and centralised error handling.
+
+// 22. Keep specific routes such as /search before dynamic routes such as /:id.
+
+
+// 18. HOW THIS PROJECT WORKS IN A REAL MERN APPLICATION
+
+// FRONTEND (React)
+//       |
+//       | Axios / Fetch API
+//       v
+// BACKEND (Node.js + Express)
+//       |
+//       v
+// ROUTES
+//       |
+//       v
+// CONTROLLERS
+//       |
+//       v
+// MODELS (Mongoose)
+//       |
+//       v
+// MONGODB DATABASE
+//       |
+//       v
+// JSON RESPONSE
+//       |
+//       v
+// REACT FRONTEND
+//
+// IMPORTANT:
+// In this practice project, we used a JSON file instead of MongoDB.
+
+// In a real MERN project, the Model generally uses Mongoose to communicate with MongoDB.
+
+// The MVC structure remains the same. Only the data-handling implementation changes.
