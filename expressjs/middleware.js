@@ -489,3 +489,138 @@
 // Only use the correct proxy configuration for your actual hosting environment.
 
 // req.socket is a Node.js feature, not a type of Express middleware.
+
+// 16. USEFUL REQUEST OBJECT PROPERTIES
+
+// req.method
+// Returns GET, POST, PUT, DELETE, etc.
+
+// req.url
+// Returns the requested URL.
+
+// req.originalUrl
+// Returns the original URL, including the query string.
+
+// req.params
+// Contains dynamic route parameters.
+
+// Example:
+// /users/:id
+// req.params.id
+
+// req.query
+// Contains query-string values.
+
+// Example:
+// /products?category=shoes
+// req.query.category
+
+// req.body
+// Contains submitted request data.
+
+// req.headers
+// Contains HTTP request headers.
+
+// req.ip
+// Gives the client's IP as determined by Express.
+
+// req.socket
+// Gives access to the underlying network socket.
+
+// 17. CUSTOM AUTHENTICATION MIDDLEWARE
+
+// A common use of middleware is authentication.
+
+// Example:
+
+// const checkAuth = (req, res, next) => {
+//
+//     const token = req.headers.authorization;
+//
+//     if (!token) {
+//         return res.status(401).json({
+//             message: "Authentication required"
+//         });
+//     }
+//
+//     // In a real application, verify the JWT here.
+//     next();
+//
+// };
+
+// Apply:
+
+// app.get("/profile", checkAuth, (req, res) => {
+//
+//     res.json({
+//         message: "Welcome to your profile"
+//     });
+//
+// });
+
+// IMPORTANT:
+// Checking whether a token exists is not enough.
+// Real applications must verify the token's signature, expiry and relevant claims.
+
+// 18. ERROR-HANDLING MIDDLEWARE
+
+// Error-handling middleware handles application errors.
+
+// It has FOUR arguments instead of THREE.
+
+// Normal middleware:
+//
+// (req, res, next)
+
+// Error middleware:
+//
+// (err, req, res, next)
+
+// Example:
+
+// app.use((err, req, res, next) => {
+//
+//     console.error(err);
+//
+//     res.status(500).send("Something went wrong");
+//
+// });
+
+// WHY USE IT?
+
+// 1. Centralized error handling.
+// 2. Avoid repeating error responses.
+// 3. Easier debugging.
+// 4. Consistent API responses.
+
+// 19. PASS ERRORS USING next(error)
+
+// We can manually pass errors to error middleware.
+
+// Example:
+
+// app.get("/test", (req, res, next) => {
+//
+//     const error = new Error("Something went wrong");
+//
+//     next(error);
+//
+// });
+
+// Express skips normal middleware and moves to error-handling middleware.
+
+// 20. HANDLE SYNCHRONOUS ERRORS
+
+// Synchronous errors are errors in normal code.
+
+// Express automatically catches errors thrown inside route handlers and middleware.
+
+// Example:
+
+// app.get("/error", (req, res) => {
+//
+//     throw new Error("Test error");
+//
+// });
+
+// Express sends the error to error handling.
