@@ -441,3 +441,302 @@ app.use(show404Page);
 // If no route matches, this function executes.
 
 // If you place it before your routes, valid URLs may also show the 404 page.
+
+// 12. WHAT IS express.static()?
+
+// Websites contain static files such as:
+
+// HTML
+// CSS
+// Images
+// JavaScript
+// Fonts
+
+// Express needs to serve these files to the browser.
+
+// express.static() provides this functionality.
+
+// Example folder:
+
+// public/
+// |
+// |-- css/
+// |   |-- style.css
+// |
+// |-- images/
+//     |-- safari.jpg
+
+// Register static middleware:
+
+// This exposes the contents of public folder.
+
+app.use(express.static(PUBLIC_DIR));
+
+// NOTE:
+// In your actual server.js, register this middleware
+// BEFORE your routes and before the 404 middleware.
+
+// Now the browser can access:
+
+// CSS:
+// http://localhost:8000/css/style.css
+
+// Image:
+// http://localhost:8000/images/safari.jpg
+
+// IMPORTANT:
+
+// Do not include /public in the browser URL.
+
+// Express treats public as the root folder.
+
+// 13. HOW TO APPLY CSS IN EXPRESS
+
+// Create:
+
+// public/css/style.css
+
+// Add this CSS:
+
+/*
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+    padding: 30px;
+}
+
+h1 {
+    color: darkgreen;
+}
+
+form {
+    background: white;
+    padding: 20px;
+    width: 300px;
+}
+
+input {
+    display: block;
+    width: 90%;
+    padding: 10px;
+    margin: 10px 0;
+}
+
+button {
+    background: darkgreen;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    cursor: pointer;
+}
+*/
+
+// Link the CSS file inside index.html:
+
+// <link rel="stylesheet" href="/css/style.css">
+
+// HOW DOES IT WORK?
+
+// 1. Browser requests index.html.
+// 2. HTML contains the CSS link.
+// 3. Browser requests /css/style.css.
+// 4. Express static middleware finds the CSS file.
+// 5. CSS is delivered to the browser.
+// 6. Browser applies the styling.
+
+// 14. HOW TO ADD IMAGES IN EXPRESS
+
+// Create:
+
+// public/images/safari.jpg
+
+// Put your image inside this folder.
+
+// Add the following HTML:
+
+/*
+<img
+    src="/images/safari.jpg"
+    alt="Safari landscape"
+    width="400"
+>
+*/
+
+// HOW DOES IT WORK?
+
+// 1. Browser reads the image URL.
+// 2. Browser requests /images/safari.jpg.
+// 3. Express static middleware searches public/images.
+// 4. Express sends the image.
+// 5. Browser displays it.
+
+// IMPORTANT:
+
+// Correct:
+// src="/images/safari.jpg"
+
+// Incorrect:
+// src="/public/images/safari.jpg"
+
+// Because public is already the static root folder.
+
+// 15. COMPLETE SERVER.JS FILE ORDER
+
+// Your actual server.js should follow this order:
+
+// 1. Import dependencies.
+// 2. Create Express application.
+// 3. Define absolute paths.
+// 4. Register middleware.
+// 5. Register static middleware.
+// 6. Create GET routes.
+// 7. Create POST routes.
+// 8. Register 404 middleware.
+// 9. Start the server.
+
+// Example:
+
+// const express = require("express");
+// const path = require("path");
+
+// const app = express();
+// const PORT = 8000;
+
+// const ROOT_DIR = path.resolve(__dirname);
+// const VIEWS_DIR = path.join(ROOT_DIR, "views");
+// const PUBLIC_DIR = path.join(ROOT_DIR, "public");
+
+// app.use(express.urlencoded({ extended: true }));
+// app.use(express.static(PUBLIC_DIR));
+
+// app.get("/", (req, res) => {
+//     res.sendFile(path.join(VIEWS_DIR, "index.html"));
+// });
+
+// app.post("/submit", (req, res) => {
+//     console.log(req.body);
+//     res.send("Form submitted!");
+// });
+
+// app.use((req, res) => {
+//     res.status(404).sendFile(
+//         path.join(VIEWS_DIR, "404.html")
+//     );
+// });
+
+// app.listen(PORT, () => {
+//     console.log(`Server running on port ${PORT}`);
+// });
+
+// 16. RUN YOUR EXPRESS SERVER
+
+// Open terminal inside your project folder.
+
+// Run:
+
+// node server.js
+
+// You should see:
+
+// Server running on port 8000
+
+// Open your browser:
+
+// http://localhost:8000
+
+// Test your form.
+
+// Submit the form.
+
+// Check the terminal for submitted data.
+
+// Test your 404 page:
+
+// http://localhost:8000/anything
+
+// 17. IMPORTANT EXPRESS METHODS
+
+// app.get()
+// Handles GET requests.
+
+// app.post()
+// Handles POST requests.
+
+// app.put()
+// Handles PUT requests.
+
+// app.delete()
+// Handles DELETE requests.
+
+// app.use()
+// Registers middleware.
+
+// res.send()
+// Sends text or HTML.
+
+// res.sendFile()
+// Sends an existing file.
+
+// res.json()
+// Sends JSON data.
+
+// res.status()
+// Sets the HTTP status code.
+
+// express.urlencoded()
+// Reads HTML form data.
+
+// express.json()
+// Reads incoming JSON request bodies.
+
+// express.static()
+// Serves CSS, images, JavaScript and other static files.
+
+// req.body
+// Contains submitted request body data.
+
+// req.params
+// Contains URL parameters.
+
+// req.query
+// Contains query-string values.
+
+// 18. QUICK INTERVIEW REVISION
+
+// Q: What is Express.js?
+// A: Express is a Node.js framework used to create servers, APIs and web applications.
+
+// Q: What is routing?
+// A: Routing decides how the server responds to a particular URL and HTTP method.
+
+// Q: Difference between GET and POST?
+// A: GET requests information.
+//    POST submits information to the server.
+
+// Q: What is middleware?
+// A: Middleware is a function that executes during the request-response cycle.
+
+// Q: Why use express.urlencoded()?
+// A: To read URL-encoded HTML form data and make it available through req.body.
+
+// Q: What is res.sendFile()?
+// A: It sends an existing file from the server to the browser.
+
+// Q: Why use path.join()?
+// A: To create reliable file paths by joining directory and file names.
+
+// Q: What is __dirname?
+// A: It gives the absolute directory path of the current JavaScript file in CommonJS.
+
+// Q: What is express.static()?
+// A: It allows Express to serve static files such as CSS, images and JavaScript.
+
+// Q: What is a 404 error?
+// A: It means the requested resource was not found.
+
+// Q: Why put 404 middleware at the end?
+// A: Express checks routes in order.
+//    The 404 handler should execute only when no valid route matches.
+
+// Q: Can Express render HTML?
+// A: Yes. We can use res.send() for HTML strings and res.sendFile() for existing HTML files.
