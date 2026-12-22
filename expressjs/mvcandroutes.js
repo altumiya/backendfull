@@ -190,3 +190,604 @@
 
 // Output:
 // Product ID: 10
+
+// 7. DIFFERENCE BETWEEN PARAMS, QUERY AND BODY
+
+// 1. req.params
+// Used to get dynamic values from the URL.
+
+// URL:
+// /products/10
+
+// Code:
+// req.params.id
+
+// Output:
+// 10
+
+
+// 2. req.query
+// Used to get query string values.
+
+// URL:
+// /products/search?q=laptop
+
+// Code:
+// req.query.q
+
+// Output:
+// laptop
+
+
+// 3. req.body
+// Used to get data sent in the request body.
+
+// Example POST body:
+
+// {
+//     "name": "Keyboard",
+//     "price": 1500
+// }
+
+// Code:
+// req.body.name
+// req.body.price
+
+// IMPORTANT:
+// Use express.json() middleware to read JSON request bodies.
+
+
+// 8. MODEL - productModel.js
+
+// MODEL RESPONSIBILITY:
+// Read and write product data.
+
+// File: models/productModel.js
+
+// const fs = require('fs').promises;
+// const path = require('path');
+
+// // Get absolute path of JSON file.
+// const filePath = path.join(__dirname, '../data/products.json');
+
+
+// // READ ALL PRODUCTS
+// async function getAllProducts() {
+
+//     const data = await fs.readFile(filePath, 'utf8');
+
+//     return JSON.parse(data);
+
+// }
+
+
+// // FIND ONE PRODUCT BY ID
+// async function getProductById(id) {
+
+//     const products = await getAllProducts();
+
+//     return products.find(product => product.id === id);
+
+// }
+
+
+// // ADD A NEW PRODUCT
+// async function createProduct(productData) {
+
+//     const products = await getAllProducts();
+
+//     const newProduct = {
+//         id: Date.now().toString(),
+//         ...productData
+//     };
+
+//     products.push(newProduct);
+
+//     await fs.writeFile(
+//         filePath,
+//         JSON.stringify(products, null, 2)
+//     );
+
+//     return newProduct;
+
+// }
+
+
+// // UPDATE AN EXISTING PRODUCT
+// async function updateProduct(id, updateData) {
+
+//     const products = await getAllProducts();
+
+//     const index = products.findIndex(
+//         product => product.id === id
+//     );
+
+//     // Product not found.
+//     if (index === -1) {
+//         return null;
+//     }
+
+//     // Update existing product.
+//     products[index] = {
+//         ...products[index],
+//         ...updateData,
+//         id: products[index].id
+//     };
+
+//     await fs.writeFile(
+//         filePath,
+//         JSON.stringify(products, null, 2)
+//     );
+
+//     return products[index];
+
+// }
+
+
+// // DELETE A PRODUCT
+// async function deleteProduct(id) {
+
+//     const products = await getAllProducts();
+
+//     const filteredProducts = products.filter(
+//         product => product.id !== id
+//     );
+
+//     // Check whether a product was removed.
+//     if (filteredProducts.length === products.length) {
+//         return false;
+//     }
+
+//     await fs.writeFile(
+//         filePath,
+//         JSON.stringify(filteredProducts, null, 2)
+//     );
+
+//     return true;
+
+// }
+
+
+// // SEARCH PRODUCTS
+// async function searchProducts(searchText) {
+
+//     const products = await getAllProducts();
+
+//     return products.filter(product => {
+
+//         return (
+//             product.name.toLowerCase().includes(searchText) ||
+//             product.category.toLowerCase().includes(searchText)
+//         );
+
+//     });
+
+// }
+
+
+// // EXPORT MODEL FUNCTIONS.
+// module.exports = {
+//     getAllProducts,
+//     getProductById,
+//     createProduct,
+//     updateProduct,
+//     deleteProduct,
+//     searchProducts
+// };
+
+
+// 9. CONTROLLER - productController.js
+
+// CONTROLLER RESPONSIBILITY:
+// 1. Receive request.
+// 2. Read params, query or body.
+// 3. Validate input.
+// 4. Call Model functions.
+// 5. Send response.
+
+// File: controllers/productController.js
+
+// const Product = require('../models/productModel');
+
+
+// // GET ALL PRODUCTS
+// exports.getAllProducts = async (req, res, next) => {
+
+//     try {
+
+//         const products = await Product.getAllProducts();
+
+//         res.status(200).json({
+//             success: true,
+//             data: products
+//         });
+
+//     } catch (error) {
+
+//         next(error);
+
+//     }
+
+// };
+
+
+// // GET SINGLE PRODUCT
+// exports.getProductById = async (req, res, next) => {
+
+//     try {
+
+//         // Get dynamic ID from URL.
+//         const id = req.params.id;
+
+//         const product = await Product.getProductById(id);
+
+//         if (!product) {
+
+//             return res.status(404).json({
+//                 message: "Product not found"
+//             });
+
+//         }
+
+//         res.status(200).json({
+//             success: true,
+//             data: product
+//         });
+
+//     } catch (error) {
+
+//         next(error);
+
+//     }
+
+// };
+
+
+// // CREATE PRODUCT
+// exports.createProduct = async (req, res, next) => {
+
+//     try {
+
+//         // Get data from request body.
+//         const { name, price, category } = req.body;
+
+//         // Basic validation.
+//         if (!name || price === undefined || !category) {
+
+//             return res.status(400).json({
+//                 message: "Please provide all product details"
+//             });
+
+//         }
+
+//         const numericPrice = Number(price);
+
+//         if (!Number.isFinite(numericPrice) || numericPrice < 0) {
+
+//             return res.status(400).json({
+//                 message: "Please provide a valid price"
+//             });
+
+//         }
+
+//         const newProduct = await Product.createProduct({
+//             name,
+//             price: numericPrice,
+//             category
+//         });
+
+//         res.status(201).json({
+//             success: true,
+//             message: "Product created successfully",
+//             data: newProduct
+//         });
+
+//     } catch (error) {
+
+//         next(error);
+
+//     }
+
+// };
+
+
+// // UPDATE PRODUCT
+// exports.updateProduct = async (req, res, next) => {
+
+//     try {
+
+//         // Get ID from dynamic route.
+//         const id = req.params.id;
+
+//         // Get updated data from body.
+//         const { name, price, category } = req.body;
+
+//         // Only allow these fields to be updated.
+//         const updateData = {};
+
+//         if (name !== undefined) {
+//             updateData.name = name;
+//         }
+
+//         if (price !== undefined) {
+
+//             const numericPrice = Number(price);
+
+//             if (!Number.isFinite(numericPrice) || numericPrice < 0) {
+
+//                 return res.status(400).json({
+//                     message: "Invalid price"
+//                 });
+
+//             }
+
+//             updateData.price = numericPrice;
+
+//         }
+
+//         if (category !== undefined) {
+//             updateData.category = category;
+//         }
+
+//         if (Object.keys(updateData).length === 0) {
+
+//             return res.status(400).json({
+//                 message: "Provide at least one field to update"
+//             });
+
+//         }
+
+//         const updatedProduct = await Product.updateProduct(
+//             id,
+//             updateData
+//         );
+
+//         if (!updatedProduct) {
+
+//             return res.status(404).json({
+//                 message: "Product not found"
+//             });
+
+//         }
+
+//         res.status(200).json({
+//             success: true,
+//             message: "Product updated successfully",
+//             data: updatedProduct
+//         });
+
+//     } catch (error) {
+
+//         next(error);
+
+//     }
+
+// };
+
+
+// // DELETE PRODUCT
+// exports.deleteProduct = async (req, res, next) => {
+
+//     try {
+
+//         const id = req.params.id;
+
+//         const deleted = await Product.deleteProduct(id);
+
+//         if (!deleted) {
+
+//             return res.status(404).json({
+//                 message: "Product not found"
+//             });
+
+//         }
+
+//         res.status(200).json({
+//             success: true,
+//             message: "Product deleted successfully"
+//         });
+
+//     } catch (error) {
+
+//         next(error);
+
+//     }
+
+// };
+
+
+// // SEARCH PRODUCTS
+// exports.searchProducts = async (req, res, next) => {
+
+//     try {
+
+//         // Get search keyword from query string.
+//         const searchText = (req.query.q || '').trim().toLowerCase();
+
+//         if (!searchText) {
+
+//             return res.status(400).json({
+//                 message: "Please provide a search keyword"
+//             });
+
+//         }
+
+//         const products = await Product.searchProducts(searchText);
+
+//         res.status(200).json({
+//             success: true,
+//             count: products.length,
+//             data: products
+//         });
+
+//     } catch (error) {
+
+//         next(error);
+
+//     }
+
+// };
+
+
+// 10. ROUTES - productRoutes.js
+
+// ROUTES RESPONSIBILITY:
+// Connect API URLs with controller functions.
+
+// File: routes/productRoutes.js
+
+// const express = require('express');
+// const router = express.Router();
+
+// Import controller.
+// const productController = require('../controllers/productController');
+
+
+// // GET ALL PRODUCTS
+// router.get('/', productController.getAllProducts);
+
+
+// // IMPORTANT:
+// // Keep /search BEFORE /:id.
+// // Otherwise, Express may treat "search" as an ID.
+
+// // SEARCH PRODUCTS
+// router.get('/search', productController.searchProducts);
+
+
+// // GET SINGLE PRODUCT USING DYNAMIC ID
+// router.get('/:id', productController.getProductById);
+
+
+// // CREATE PRODUCT
+// router.post('/', productController.createProduct);
+
+
+// // UPDATE PRODUCT
+// // PUT = Update/replace resource.
+// // PATCH = Partially update resource.
+
+// router.put('/:id', productController.updateProduct);
+
+// router.patch('/:id', productController.updateProduct);
+
+
+// // DELETE PRODUCT
+// router.delete('/:id', productController.deleteProduct);
+
+
+// // EXPORT ROUTER
+// module.exports = router;
+
+
+// 11. SERVER - server.js
+
+// SERVER RESPONSIBILITY:
+// 1. Create Express application.
+// 2. Apply middleware.
+// 3. Connect routes.
+// 4. Start server.
+
+// File: server.js
+
+// const express = require('express');
+
+// const app = express();
+
+// const PORT = 3000;
+
+
+// // IMPORT PRODUCT ROUTES
+// const productRoutes = require('./routes/productRoutes');
+
+
+// // BUILT-IN MIDDLEWARE
+// // Read incoming JSON request data.
+// app.use(express.json());
+
+// // Read form data.
+// app.use(express.urlencoded({ extended: true }));
+
+
+// // TEST ROUTE
+// app.get('/', (req, res) => {
+
+//     res.send("MVC Test Application is working!");
+
+// });
+
+
+// // LINK ROUTES WITH SERVER
+// // All product routes start with /api/products.
+
+// app.use('/api/products', productRoutes);
+
+
+// // 404 HANDLER
+// // Runs when no matching route is found.
+
+// app.use((req, res) => {
+
+//     res.status(404).json({
+//         message: "API route not found"
+//     });
+
+// });
+
+
+// // GLOBAL ERROR HANDLER
+// // Express recognises this middleware by its four parameters.
+
+// app.use((error, req, res, next) => {
+
+//     console.error(error);
+
+//     res.status(500).json({
+//         success: false,
+//         message: "Internal Server Error"
+//     });
+
+// });
+
+
+// // START SERVER
+// app.listen(PORT, () => {
+
+//     console.log(`Server running at http://localhost:${PORT}`);
+
+// });
+
+
+// 12. HOW ROUTES ARE LINKED
+
+// In server.js:
+
+// app.use('/api/products', productRoutes);
+
+// This connects the main URL with productRoutes.js.
+
+// Suppose productRoutes.js contains:
+
+// router.get('/', getAllProducts);
+
+// Final URL becomes:
+
+// GET http://localhost:3000/api/products
+
+
+// Suppose productRoutes.js contains:
+
+// router.get('/:id', getProductById);
+
+// Final URL becomes:
+
+// GET http://localhost:3000/api/products/1
+
+
+// Suppose productRoutes.js contains:
+
+// router.get('/search', searchProducts);
+
+// Final URL becomes:
+
+// GET http://localhost:3000/api/products/search?q=laptop
