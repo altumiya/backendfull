@@ -83,3 +83,128 @@ app.listen(PORT, () => {
 
 // Run:
 // npm run dev
+
+// 6. MODULE TYPES IN NODE.JS
+
+// Node.js supports two module systems:
+
+// 1. CommonJS
+// 2. ES Modules (ESM)
+
+// COMMONJS:
+// Uses require() and module.exports.
+
+// const express = require("express");
+
+// module.exports = myFunction;
+
+// Import:
+// const myFunction = require("./file");
+
+// ES MODULES:
+// Uses import and export.
+
+// import express from "express";
+
+// export default myFunction;
+
+// Import:
+// import myFunction from "./file.js";
+
+// 7. ES IMPORT AND EXPORT
+
+// File: user.js
+
+export const username = "Altaf";
+
+export function getUser() {
+    return username;
+}
+
+// File: server.js
+
+import { username, getUser } from "./user.js";
+
+// Named exports use curly braces.
+// Import names must match exported names.
+
+// DEFAULT EXPORT:
+
+// File: product.js
+
+const product = "Laptop";
+
+export default product;
+
+// File: server.js
+
+import product from "./product.js";
+
+// Default exports do not require curly braces.
+
+// 8. NODE.JS ES MODULE ISSUE
+
+// Problem:
+// Node.js traditionally uses CommonJS.
+// Using import/export may produce an error.
+
+// Solution:
+// Open package.json.
+
+// Add:
+
+// "type": "module"
+
+// Example package.json:
+
+// {
+//   "name": "express-project",
+//   "version": "1.0.0",
+//   "type": "module",
+//   "scripts": {
+//       "start": "node server.js",
+//       "dev": "nodemon server.js"
+//   }
+// }
+
+// Now Node.js understands import/export syntax.
+
+// IMPORTANT:
+// After enabling ES Modules, use import/export consistently instead of require/module.exports.
+
+// 9. IMPORTING FILES IN ES MODULES
+
+// In CommonJS:
+// require("./routes/user");
+
+// In ES Modules:
+// import userRoutes from "./routes/user.js";
+
+// IMPORTANT:
+// Always include the file extension (.js) when importing local files in Node ES Modules.
+
+// 10. EXPRESS ROUTING
+
+// Routing means deciding what happens when a particular URL receives a request.
+
+// GET: Fetch data.
+// POST: Create data.
+// PUT: Update complete data.
+// PATCH: Update partial data.
+// DELETE: Delete data.
+
+app.get("/users", (req, res) => {
+    res.send("All users");
+});
+
+app.post("/users", (req, res) => {
+    res.send("User created");
+});
+
+app.put("/users/:id", (req, res) => {
+    res.send("User updated");
+});
+
+app.delete("/users/:id", (req, res) => {
+    res.send("User deleted");
+});
