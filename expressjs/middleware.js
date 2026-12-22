@@ -109,3 +109,154 @@
 // Common validation.
 // Security checks.
 // Request tracking.
+
+// 6. CREATE YOUR OWN GLOBAL MIDDLEWARE
+
+// Create a reusable middleware function.
+
+// FUNCTION:
+
+// const logger = (req, res, next) => {
+//
+//     console.log("URL:", req.url);
+//     console.log("Method:", req.method);
+//
+//     next();
+// };
+
+// APPLY IT:
+
+// app.use(logger);
+
+// Now every request executes logger.
+
+// IMPORTANT:
+// Define and register middleware before the routes where you want it to execute.
+
+// 7. GLOBAL MIDDLEWARE WITH A SPECIFIC PATH
+
+// Global does not always mean every URL.
+
+// We can restrict middleware to a path.
+
+// Example:
+
+// app.use("/admin", (req, res, next) => {
+//
+//     console.log("Admin area accessed");
+//
+//     next();
+// });
+
+// This runs for requests starting with /admin.
+
+// Examples:
+// /admin
+// /admin/users
+// /admin/settings
+
+// It does not run for:
+// /about
+// /products
+
+// 8. MODIFY REQUEST OBJECT USING MIDDLEWARE
+
+// Middleware can add our own properties to req.
+
+// Example:
+
+// app.use((req, res, next) => {
+//
+//     req.requestTime = Date.now();
+//
+//     next();
+// });
+
+// Access it inside a route:
+
+// app.get("/", (req, res) => {
+//
+//     res.send(`Request time: ${req.requestTime}`);
+//
+// });
+
+// WHY?
+
+// We can pass information from middleware to later middleware and route handlers.
+
+// 9. ROUTE-LEVEL MIDDLEWARE
+
+// Route middleware runs only on a particular route.
+
+// Unlike global middleware, it does not affect every request.
+
+// Example:
+
+// const checkLogin = (req, res, next) => {
+//
+//     const isLoggedIn = true;
+//
+//     if (isLoggedIn) {
+//         next();
+//     } else {
+//         res.status(401).send("Please login first");
+//     }
+//
+// };
+
+// Apply to one route:
+
+// app.get("/dashboard", checkLogin, (req, res) => {
+//
+//     res.send("Welcome to Dashboard");
+//
+// });
+
+// FLOW:
+//
+// Request /dashboard
+//        |
+//        v
+// checkLogin
+//        |
+//        v
+// Is user logged in?
+//        |
+//    Yes | No
+//        |  |
+//        v  v
+// Dashboard  401 Error
+
+// Other routes are unaffected.
+
+// 10. MULTIPLE ROUTE MIDDLEWARE FUNCTIONS
+
+// We can apply multiple middleware functions to a single route.
+
+// Example:
+
+// const checkLogin = (req, res, next) => {
+//
+//     console.log("Checking login");
+//     next();
+//
+// };
+
+// const checkRole = (req, res, next) => {
+//
+//     console.log("Checking role");
+//     next();
+//
+// };
+
+// app.get(
+//     "/admin",
+//     checkLogin,
+//     checkRole,
+//     (req, res) => {
+//         res.send("Admin Dashboard");
+//     }
+// );
+
+// Execution order:
+// checkLogin -> checkRole -> Route handler.
