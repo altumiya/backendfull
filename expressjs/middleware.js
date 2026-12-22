@@ -260,3 +260,232 @@
 
 // Execution order:
 // checkLogin -> checkRole -> Route handler.
+
+// 11. ROUTER-LEVEL MIDDLEWARE
+
+// Router-level middleware works with express.Router().
+
+// It is useful for separating routes into different files.
+
+// Example:
+
+// const express = require("express");
+// const app = express();
+
+// Create a router.
+ 
+// const adminRouter = express.Router();
+
+// Middleware for admin router:
+
+// adminRouter.use((req, res, next) => {
+//
+//     console.log("Admin router middleware");
+//
+//     next();
+// });
+
+// Admin routes:
+
+// adminRouter.get("/", (req, res) => {
+//
+//     res.send("Admin Home");
+//
+// });
+
+// adminRouter.get("/users", (req, res) => {
+//
+//     res.send("Admin Users");
+//
+// });
+
+// Connect router with main application:
+
+// app.use("/admin", adminRouter);
+
+// URLs:
+//
+// /admin
+// /admin/users
+
+// Both routes pass through adminRouter middleware.
+
+// WHY USE express.Router()?
+
+// 1. Keeps code organized.
+// 2. Separates different modules.
+// 3. Makes large projects easier to manage.
+// 4. Allows middleware for specific route groups.
+
+// 12. DIFFERENCE BETWEEN GLOBAL AND ROUTE MIDDLEWARE
+
+// GLOBAL:
+
+// app.use(logger);
+
+// Runs for all requests after its registration.
+
+// ROUTE-LEVEL:
+
+// app.get("/dashboard", checkLogin, handler);
+
+// Runs only for that route.
+
+// ROUTER-LEVEL:
+
+// adminRouter.use(checkLogin);
+
+// Runs for routes handled by that router.
+
+// 13. BUILT-IN EXPRESS MIDDLEWARE
+
+// Built-in middleware comes with Express.
+
+// No separate installation is required.
+
+// IMPORTANT BUILT-IN MIDDLEWARE:
+
+// A. express.json()
+// Reads incoming JSON request data.
+
+// app.use(express.json());
+
+// Example frontend request:
+// fetch("/api/user", {
+//     method: "POST",
+//     headers: {
+//         "Content-Type": "application/json"
+//     },
+//     body: JSON.stringify({ name: "Altaf" })
+// });
+
+// Access data using:
+// req.body
+
+// B. express.urlencoded()
+
+// Reads URL-encoded HTML form data.
+
+// app.use(express.urlencoded({ extended: true }));
+
+// Access form data:
+// req.body.name
+
+// C. express.static()
+
+// Serves static files like CSS, images and JavaScript.
+
+// app.use(express.static("public"));
+
+// D. express.raw()
+
+// Reads request body as a Buffer.
+
+// app.use(express.raw({ type: "application/octet-stream" }));
+
+// E. express.text()
+
+// Reads request body as plain text.
+
+// app.use(express.text());
+
+// NOTE:
+// Use only the body parsers your application needs.
+
+// 14. THIRD-PARTY / EXTERNAL MIDDLEWARE
+
+// Third-party middleware is created by external developers.
+
+// We install it using npm.
+
+// IMPORTANT EXAMPLES:
+
+// A. MORGAN
+// Used for HTTP request logging.
+
+// Install:
+// npm install morgan
+
+// Import:
+// const morgan = require("morgan");
+
+// Apply:
+// app.use(morgan("dev"));
+
+// It logs information such as:
+// HTTP method, URL, status code and response time.
+
+// B. CORS
+// Controls which browser origins can access your API.
+
+// Install:
+// npm install cors
+
+// Import:
+// const cors = require("cors");
+
+// Apply:
+// app.use(cors({
+//     origin: "http://localhost:5173"
+// }));
+
+// Useful when React runs on port 5173
+// and Express runs on port 8000.
+
+// NOTE:
+// CORS is not authentication or API security.
+
+// C. HELMET
+// Adds security-related HTTP headers.
+
+// Install:
+// npm install helmet
+
+// Import:
+// const helmet = require("helmet");
+
+// Apply:
+// app.use(helmet());
+
+// D. MULTER
+// Handles multipart/form-data file uploads.
+
+// Install:
+// npm install multer
+
+// Import:
+// const multer = require("multer");
+
+// Used for uploading images, documents, etc.
+
+// 15. WHAT IS req.socket?
+
+// req.socket gives access to the underlying Node.js network socket connected to the request.
+
+// Example:
+
+// app.get("/", (req, res) => {
+//
+//     console.log(req.socket.remoteAddress);
+//
+//     res.send("Check terminal for socket information");
+//
+// });
+
+// remoteAddress:
+// Gives the IP address of the direct network connection.
+
+// IMPORTANT:
+// If your application uses a reverse proxy, this may show the proxy IP rather than the actual client.
+
+// For Express client IP information, use:
+
+// req.ip
+
+// When behind a trusted proxy, configure:
+
+// app.set("trust proxy", 1);
+
+// Only use the correct proxy configuration for your actual hosting environment.
+
+// req.socket is a Node.js feature, not a type of Express middleware.
