@@ -728,3 +728,190 @@ app.locals.websiteName = "Jungle Wild Safari";
 //
 // app.locals = Application-wide data.
 // res.locals = Data available for one request.
+
+
+// 25. ROUTE PARAMETERS WITH EJS
+
+// Example URL:
+// /product/101
+
+// server.js
+
+app.get("/product/:id", (req, res) => {
+
+    const productId = req.params.id;
+
+    res.render("product", {
+        id: productId
+    });
+
+});
+
+// product.ejs
+
+/*
+<h1>Product ID: <%= id %></h1>
+*/
+
+// req.params gets dynamic URL parameters.
+
+// 26. QUERY PARAMETERS WITH EJS
+
+// Example URL:
+// /search?keyword=tiger
+
+// server.js
+
+app.get("/search", (req, res) => {
+
+    const keyword = req.query.keyword;
+
+    res.render("search", {
+        keyword
+    });
+
+});
+
+// search.ejs
+
+/*
+<h1>Search Results</h1>
+
+<p>You searched for: <%= keyword %></p>
+*/
+
+// req.query gets query-string values.
+
+// 27. EJS AND CSS
+
+// Put CSS inside:
+
+// public/css/style.css
+
+// Example:
+
+/*
+body {
+    font-family: Arial;
+    background: #f4f4f4;
+    padding: 30px;
+}
+
+h1 {
+    color: darkgreen;
+}
+
+button {
+    background: darkgreen;
+    color: white;
+    padding: 10px;
+}
+*/
+
+// Link inside EJS:
+
+/*
+<link rel="stylesheet" href="/css/style.css">
+*/
+
+// This works because we registered:
+
+// app.use(express.static(path.join(__dirname, "public")));
+
+// 28. EJS AND IMAGES
+
+// Store images inside:
+
+// public/images/safari.jpg
+
+// Add inside EJS:
+
+/*
+<img
+    src="/images/safari.jpg"
+    alt="Safari landscape"
+    width="400"
+>
+*/
+
+// Do not include /public in the image URL.
+
+// Correct:
+// /images/safari.jpg
+
+// 29. CREATE SEPARATE ROUTE FILES
+
+// Large applications should not have all routes inside server.js.
+
+// Use express.Router().
+
+// Folder structure:
+//
+// routes/
+// |
+// |-- productRoutes.js
+// |-- userRoutes.js
+//
+// controllers/
+// |
+// |-- productController.js
+
+// Example: routes/productRoutes.js
+
+/*
+const express = require("express");
+
+const router = express.Router();
+
+router.get("/", (req, res) => {
+
+    res.render("products", {
+        products: []
+    });
+
+});
+
+router.get("/:id", (req, res) => {
+
+    res.render("product", {
+        id: req.params.id
+    });
+
+});
+
+module.exports = router;
+*/
+
+// Inside server.js:
+
+/*
+const productRoutes = require("./routes/productRoutes");
+
+app.use("/products", productRoutes);
+*/
+
+// URLs:
+//
+// GET /products
+// GET /products/101
+
+// 30. res.send() VS res.render()
+
+// res.send():
+
+// Sends text, HTML or other supported responses.
+
+// res.send("<h1>Hello</h1>");
+
+// res.render():
+
+// Processes a template and sends generated HTML.
+
+// res.render("home", {
+//     username: "Altaf"
+// });
+
+// IMPORTANT:
+// res.render() uses the configured template engine.
+
+// It is not the same as sending an existing HTML file.
