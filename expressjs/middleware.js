@@ -624,3 +624,216 @@
 // });
 
 // Express sends the error to error handling.
+
+// 21. HANDLE ASYNCHRONOUS ERRORS
+
+// Asynchronous operations include:
+// Database queries.
+// API requests.
+// File operations.
+
+// EXPRESS 5:
+// Rejected promises and thrown errors from async route handlers are automatically forwarded
+// to error-handling middleware.
+
+// EXPRESS 4:
+// You must explicitly pass async errors to next(error).
+
+// SAFE APPROACH THAT WORKS WITH BOTH:
+
+// app.get("/users", async (req, res, next) => {
+//
+//     try {
+//
+//         // Example database operation.
+//         const users = await getUsers();
+//
+//         res.json(users);
+//
+//     } catch (error) {
+//
+//         next(error);
+//
+//     }
+//
+// });
+
+// This passes errors to error-handling middleware.
+
+// 22. CREATE A GLOBAL ERROR-HANDLING FUNCTION
+
+// Create one reusable error handler.
+
+// function errorHandler(err, req, res, next) {
+//
+//     console.error(err.stack);
+//
+//     if (res.headersSent) {
+//         return next(err);
+//     }
+//
+//     const statusCode = err.status || 500;
+//
+//     res.status(statusCode).json({
+//
+//         success: false,
+//
+//         message:
+//             process.env.NODE_ENV === "production"
+//                 ? "Something went wrong"
+//                 : err.message
+//
+//     });
+//
+// }
+
+// Apply it at the END of your application:
+
+// app.use(errorHandler);
+
+// IMPORTANT:
+// Error-handling middleware must have four arguments.
+
+// Do not expose sensitive error details in production.
+
+// 23. DIFFERENCE BETWEEN 404 AND 500
+
+// 404 = NOT FOUND.
+
+// Requested URL or resource does not exist.
+
+// 500 = INTERNAL SERVER ERROR.
+
+// Something unexpected went wrong on the server.
+
+// Example 404:
+
+// app.use((req, res, next) => {
+//
+//     const error = new Error("Page not found");
+//
+//     error.status = 404;
+//
+//     next(error);
+//
+// });
+
+// This sends the error to the error handler.
+
+// 24. CORRECT MIDDLEWARE ORDER
+
+// Order is VERY IMPORTANT in Express.
+
+// Recommended structure:
+
+// 1. Import packages.
+
+// 2. Create Express application.
+
+// 3. Security and logging middleware.
+
+// app.use(helmet());
+// app.use(morgan("dev"));
+
+// 4. Body parsing middleware.
+
+// app.use(express.json());
+// app.use(express.urlencoded({ extended: true }));
+
+// 5. Static middleware.
+
+// app.use(express.static("public"));
+
+// 6. Custom global middleware.
+
+// app.use(logger);
+
+// 7. Application routes.
+
+// app.use("/api/users", userRouter);
+// app.use("/api/products", productRouter);
+
+// 8. 404 handler.
+
+// app.use(notFoundHandler);
+
+// 9. Error-handling middleware.
+
+// app.use(errorHandler);
+
+// 10. Start server.
+
+// app.listen(8000);
+
+// 25. IMPORTANT INTERVIEW REVISION
+
+// Q: What is middleware?
+// A: A function that executes during the request-response cycle.
+
+// Q: What are its arguments?
+// A: req, res and next.
+
+// Q: What does next() do?
+// A: Passes control to the next middleware.
+
+// Q: What does next(error) do?
+// A: Passes an error to error-handling middleware.
+
+// Q: What is global middleware?
+// A: Middleware registered using app.use() without a specific path.
+
+// Q: What is route-level middleware?
+// A: Middleware applied to a particular route.
+
+// Q: What is router-level middleware?
+// A: Middleware applied to an Express Router.
+
+// Q: What is built-in middleware?
+// A: Middleware provided by Express itself.
+
+// Q: What is third-party middleware?
+// A: Middleware installed through external packages.
+
+// Q: What is error-handling middleware?
+// A: Middleware that receives errors using (err, req, res, next).
+
+// Q: Why is middleware order important?
+// A: Express executes middleware in registration order.
+
+// Q: What happens if we forget next()?
+// A: The request may remain pending.
+
+// Q: What is req.socket?
+// A: It provides access to the underlying Node.js network socket associated with the request.
+
+// FINAL SUMMARY
+
+// MIDDLEWARE = Function between request and response.
+
+// app.use() = Register application middleware.
+
+// express.Router() = Create separate route groups.
+
+// express.json() = Read JSON request data.
+
+// express.urlencoded() = Read HTML form data.
+
+// express.static() = Serve static files.
+
+// morgan = Request logging.
+
+// cors = Cross-origin browser access control.
+
+// helmet = Security-related HTTP headers.
+
+// multer = File uploads.
+
+// next() = Continue execution.
+
+// next(error) = Forward error.
+
+// errorHandler = Centralized error handling.
+
+// 404 = Resource not found.
+
+// 500 = Internal server error.
