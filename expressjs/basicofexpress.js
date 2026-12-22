@@ -208,3 +208,63 @@ app.put("/users/:id", (req, res) => {
 app.delete("/users/:id", (req, res) => {
     res.send("User deleted");
 });
+
+// 11. SAME ROUTE, DIFFERENT METHODS
+
+// We can use the same URL for multiple operations.
+
+app.route("/products")
+    .get((req, res) => {
+        res.send("Get products");
+    })
+    .post((req, res) => {
+        res.send("Create product");
+    });
+
+// Same URL, different HTTP methods.
+
+// 12. SAME ROUTE OVERRIDE / DUPLICATE ROUTES
+
+// IMPORTANT:
+// If two GET routes have the same URL, Express normally executes the first matching route that sends a response.
+
+// Example:
+
+app.get("/test", (req, res) => {
+    res.send("First route");
+});
+
+app.get("/test", (req, res) => {
+    res.send("Second route");
+});
+
+// Normally, only "First route" is returned. The second route will not execute.
+
+// To continue middleware execution, use next().
+
+// 13. IMPORTANT REQUEST PROPERTIES
+
+// req.params = URL parameters.
+// Example: /users/10
+// req.params.id = 10
+
+// req.query = Query string.
+// Example: /users?name=Altaf
+// req.query.name = Altaf
+
+// req.body = Data sent in request body.
+// Requires express.json() for JSON requests.
+
+// 14. IMPORTANT REMINDERS
+
+// package.json = Project configuration and dependencies.
+// package-lock.json = Exact dependency versions and tree.
+// node_modules = Installed packages.
+
+// npm install express = Installs Express.
+// npm install -D nodemon = Development dependency.
+// npm run dev = Starts Nodemon.
+
+// Express handles routing and middleware.
+// Node.js executes the backend JavaScript.
+// Nodemon automatically restarts the server.
