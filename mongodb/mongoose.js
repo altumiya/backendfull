@@ -880,3 +880,127 @@
 
 // With PATCH, only selected fields are updated.
 // Use findByIdAndUpdate() with $set-like update behavior for partial updates.
+
+// 29. API TESTING
+
+// You can test APIs using:
+// 1. Postman.
+// 2. Thunder Client (VS Code).
+// 3. Browser (mainly GET requests).
+// 4. Frontend using fetch() or Axios.
+
+// Example POST request body:
+
+// {
+//    "name": "Altaf",
+//    "email": "altaf@gmail.com",
+//    "age": 30
+// }
+
+// Content-Type: application/json
+
+// express.json() reads JSON request bodies.
+
+// Example frontend fetch:
+
+// fetch("/api/users")
+//    .then(response => response.json())
+//    .then(data => console.log(data))
+//    .catch(error => console.log(error));
+
+// 30. SECURITY AND BEST PRACTICES
+
+// 1. Never expose database credentials.
+// 2. Store secrets in .env.
+// 3. Validate req.body before database operations.
+// 4. Validate ObjectId before using it.
+// 5. Never trust frontend validation alone.
+// 6. Use authentication and authorization.
+// 7. Hash passwords using bcrypt.
+// 8. Avoid returning password fields.
+// 9. Use pagination for large datasets.
+// 10. Handle errors properly.
+// 11. Use unique indexes for unique fields.
+// 12. Avoid passing unrestricted req.body directly into update operations.
+// 13. Use HTTPS in production.
+// 14. Keep dependencies updated.
+
+// 31. IMPORTANT MONGOOSE DIFFERENCES
+
+// NATIVE MONGODB          MONGOOSE
+// ------------------------------------------------------------
+// insertOne()             User.create()
+// find()                  User.find()
+// findOne()               User.findOne()
+// updateOne()             User.updateOne()
+// deleteOne()              User.deleteOne()
+// ObjectId conversion     Usually automatic with valid IDs
+// Manual relationships    Schema ref + populate()
+// Manual validation       Schema validation
+// Database driver         ODM library
+
+// 32. COMPLETE CRUD FLOW
+
+// CREATE:
+// User submits data.
+// POST request reaches route.
+// Controller validates data.
+// Model creates document.
+// MongoDB stores document.
+// API returns 201 response.
+
+// READ:
+// GET request reaches route.
+// Controller calls User.find().
+// Mongoose fetches documents.
+// API returns data.
+
+// UPDATE:
+// PUT/PATCH request reaches route.
+// Controller gets ID and new data.
+// Model updates document.
+// API returns updated data.
+
+// DELETE:
+// DELETE request reaches route.
+// Controller gets ID.
+// Model deletes document.
+// API returns success response.
+
+// 33. REMEMBER THESE CONCEPTS
+
+// MONGOOSE:
+// ODM library for MongoDB.
+
+// SCHEMA:
+// Defines document structure and validation.
+
+// MODEL:
+// Interface used to interact with collection.
+
+// CONTROLLER:
+// Contains application/business logic.
+
+// ROUTES:
+// Define API endpoints.
+
+// MIDDLEWARE:
+// Executes during request-response cycle.
+
+// POPULATE:
+// Fetches related documents.
+
+// OBJECTID:
+// Unique MongoDB document identifier.
+
+// CRUD:
+// Create, Read, Update, Delete.
+
+// API:
+// Allows frontend and backend to communicate.
+
+// EJS:
+// Displays dynamic backend data in HTML.
+
+// ENV:
+// Stores configuration and sensitive information.
