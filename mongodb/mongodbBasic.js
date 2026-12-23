@@ -595,3 +595,179 @@ connectDB();
 // STEP 5: RUN PROJECT:
 
 // node server.js
+
+// 16. UNDERSTANDING IMPORTANT METHODS
+
+// MongoClient(url)
+// Creates a MongoDB client.
+
+// client.connect()
+// Establishes database connection.
+
+// client.db("mydatabase")
+// Selects a database.
+
+// db.collection("users")
+// Selects a collection.
+
+// collection.insertOne()
+// Inserts one document.
+
+// collection.insertMany()
+// Inserts multiple documents.
+
+// collection.find()
+// Retrieves matching documents (returns a cursor).
+
+// collection.find().toArray()
+// Converts cursor results into an array.
+
+// collection.findOne()
+// Retrieves one matching document.
+
+// collection.updateOne()
+// Updates one document.
+
+// collection.updateMany()
+// Updates multiple documents.
+
+// collection.deleteOne()
+// Deletes one document.
+
+// collection.deleteMany()
+// Deletes multiple documents.
+
+// client.close()
+// Closes database connection.
+
+// 17. HOW TO CONNECT MONGODB WITH EXPRESS?
+
+// In real MERN applications:
+
+// React (Frontend)
+//       |
+//       | API Request
+//       |
+// Express + Node.js (Backend)
+//       |
+//       | MongoDB Driver / Mongoose
+//       |
+// MongoDB (Database)
+
+// Example:
+
+// User submits registration form.
+
+// 1. React sends POST request.
+// 2. Express receives request.
+// 3. Backend validates user information.
+// 4. Backend inserts user into MongoDB.
+// 5. MongoDB returns result.
+// 6. Express sends response to React.
+
+// 18. IMPORTANT MONGODB TERMINOLOGY
+
+// BSON:
+// Binary JSON format used by MongoDB.
+
+// Document:
+// Individual record stored in a collection.
+
+// Collection:
+// Group of related documents.
+
+// Database:
+// Group of collections.
+
+// _id:
+// Unique identifier of a document.
+
+// Schema:
+// Structure describing expected document fields.
+
+// Index:
+// Helps MongoDB search data efficiently.
+
+// Query:
+// Request to find or modify database data.
+
+// CRUD:
+// Create, Read, Update, Delete.
+
+// MongoClient:
+// Object used by Node.js driver to connect.
+
+// URI:
+// Connection string used to locate MongoDB.
+
+// 19. LOCAL VS CLOUD DATABASE
+
+// LOCAL MONGODB:
+
+// Runs on your computer.
+
+// Example URL:
+
+// mongodb://127.0.0.1:27017
+
+// Advantages:
+// - Works without internet.
+// - Good for development.
+// - Full local control.
+
+// MONGODB ATLAS:
+
+// Cloud-hosted MongoDB service.
+
+// Website:
+// https://www.mongodb.com/products/platform/atlas-database
+
+// Advantages:
+// - Accessible remotely.
+// - No need to manage local database server.
+// - Cloud hosting and backups options.
+// - Useful for deployment.
+
+// Atlas connection string example:
+
+// mongodb+srv://username:password@cluster.mongodb.net/mydatabase
+
+// Never upload actual credentials to GitHub.
+
+// 20. QUICK REVISION
+
+// MongoDB = NoSQL document database.
+
+// Database = Contains collections.
+
+// Collection = Contains documents.
+
+// Document = Contains fields and values.
+
+// Compass = GUI for MongoDB.
+
+// Mongosh = Command-line interface.
+
+// MongoDB Driver = Connects Node.js with MongoDB.
+
+// Mongoose = ODM library for MongoDB.
+
+// dotenv = Manages environment variables.
+
+// MongoClient = Creates database connection.
+
+// CRUD = Create, Read, Update, Delete.
+
+// find() = Fetch documents.
+
+// insertOne() = Insert document.
+
+// updateOne() = Update document.
+
+// deleteOne() = Delete document.
+
+// db.collection() = Access collection.
+
+// client.connect() = Connect to MongoDB.
+
+// client.close() = Close connection.
