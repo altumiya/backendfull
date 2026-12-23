@@ -104,3 +104,165 @@
 
 // Database: myDatabase
 // Collection: users
+
+// 6. INSERT DATA INTO MONGODB
+
+// insertOne() = Insert one document.
+
+// app.get("/add-user", async (req, res) => {
+//    await usersCollection.insertOne({
+//       name: "Altaf",
+//       email: "altaf@gmail.com",
+//       age: 30
+//    });
+//
+//    res.send("User saved successfully");
+// });
+
+// MongoDB automatically creates an _id for every document.
+
+// Example document:
+// {
+//    _id: ObjectId("..."),
+//    name: "Altaf",
+//    email: "altaf@gmail.com",
+//    age: 30
+// }
+
+
+// 7. INSERT MULTIPLE DOCUMENTS
+
+// insertMany() = Insert multiple documents.
+
+// await usersCollection.insertMany([
+//    { name: "Ali", age: 25 },
+//    { name: "Ahmed", age: 28 },
+//    { name: "Sara", age: 24 }
+// ]);
+
+
+// 8. FETCH DATA FROM MONGODB
+
+// find() = Get multiple documents.
+
+// const users = await usersCollection.find().toArray();
+
+// find() returns a cursor.
+// toArray() converts cursor results into an array.
+
+// findOne() = Get only one matching document.
+
+// const user = await usersCollection.findOne({
+//    name: "Altaf"
+// });
+
+// Find using email:
+// const user = await usersCollection.findOne({
+//    email: "altaf@gmail.com"
+// });
+
+// Find users older than 25:
+// const users = await usersCollection.find({
+//    age: { $gt: 25 }
+// }).toArray();
+
+// Common MongoDB query operators:
+// $gt  = Greater than
+// $lt  = Less than
+// $gte = Greater than or equal
+// $lte = Less than or equal
+// $ne  = Not equal
+// $in  = Matches any value in an array
+// $and = Both conditions must match
+// $or  = Either condition can match
+
+
+// 9. DISPLAY MONGODB DATA ON EJS UI
+
+// Route: Get users from database and send them to EJS.
+
+// app.get("/users", async (req, res) => {
+//    try {
+//       const users = await usersCollection.find().toArray();
+//
+//       // Send database data to EJS template
+//       res.render("users", { users: users });
+//
+//    } catch (error) {
+//       res.status(500).send("Unable to fetch users");
+//    }
+// });
+
+// Create file: views/users.ejs
+
+// EJS TEMPLATE:
+//
+// <!DOCTYPE html>
+// <html>
+// <head>
+//    <title>Users</title>
+// </head>
+// <body>
+//
+//    <h1>All Users</h1>
+//
+//    <% users.forEach((user) => { %>
+//
+//       <div>
+//          <h3><%= user.name %></h3>
+//          <p><%= user.email %></p>
+//          <p><%= user.age %></p>
+//
+//          <a href="/edit/<%= user._id %>">Edit</a>
+//
+//          <form action="/delete/<%= user._id %>" method="POST">
+//             <button type="submit">Delete</button>
+//          </form>
+//       </div>
+//
+//    <% }) %>
+//
+// </body>
+// </html>
+
+// IMPORTANT EJS TAGS:
+// <%= value %> = Display escaped value.
+// <% code %>   = Execute JavaScript (loops/conditions).
+// <%- value %> = Display unescaped HTML (use carefully).
+// <%- include("header") %> = Include another EJS file.
+
+// res.render() = Render an EJS template.
+// res.send()   = Send text or HTML response.
+// res.json()   = Send JSON response.
+
+
+// 10. CREATE ADD USER FORM
+
+// Route to display form:
+
+// app.get("/add", (req, res) => {
+//    res.render("add");
+// });
+
+// Create views/add.ejs
+
+// <!DOCTYPE html>
+// <html>
+// <body>
+//
+//    <h2>Add User</h2>
+//
+//    <form action="/add-user" method="POST">
+//
+//       <input type="text" name="name" placeholder="Name">
+//
+//       <input type="email" name="email" placeholder="Email">
+//
+//       <input type="number" name="age" placeholder="Age">
+//
+//       <button type="submit">Save User</button>
+//
+//    </form>
+//
+// </body>
+// </html>
