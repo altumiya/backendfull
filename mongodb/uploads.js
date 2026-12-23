@@ -592,3 +592,289 @@
 // cloudinary.uploader.destroy(publicId, {
 //    resource_type: "video"
 // });
+
+// 27. CLOUDINARY IMAGE TRANSFORMATIONS
+
+// Cloudinary can transform images through URLs.
+
+// Examples:
+// Resize image.
+// Crop image.
+// Compress image.
+// Convert to WEBP/AVIF where supported.
+// Generate thumbnails.
+
+// Example transformation URL:
+// https://res.cloudinary.com/NAME/image/upload/
+// w_500,h_500,c_fill/sample.jpg
+
+// Useful for responsive product images.
+// Transformations can often be done without uploading a separate resized copy.
+
+// 28. IMAGE PROCESSING USING SHARP
+
+// Sharp = Node.js image processing library.
+
+// Install:
+// npm install sharp
+
+// const sharp = require("sharp");
+
+// Resize image:
+
+// await sharp(req.file.path)
+//    .resize(500, 500, { fit: "cover" })
+//    .jpeg({ quality: 80 })
+//    .toFile("uploads/processed-image.jpg");
+
+// Useful operations:
+// resize()     = Change dimensions.
+// jpeg()       = Convert to JPEG.
+// png()        = Convert to PNG.
+// webp()       = Convert to WEBP.
+// metadata()   = Read image metadata.
+// toFile()     = Save processed image.
+// toBuffer()   = Return processed image as buffer.
+
+// IMPORTANT:
+// Process images after validating them.
+// Use temporary files or buffers carefully.
+// Delete temporary originals when no longer needed.
+
+// 29. AWS S3 STORAGE
+
+// AWS S3 = Cloud object storage.
+
+// Used for:
+// Images, videos, PDFs, backups and documents.
+
+// Install:
+// npm install @aws-sdk/client-s3 @aws-sdk/lib-storage
+
+// .env:
+// AWS_REGION=ap-south-1
+// AWS_ACCESS_KEY_ID=your_key
+// AWS_SECRET_ACCESS_KEY=your_secret
+// S3_BUCKET=your_bucket
+
+// Prefer IAM roles or temporary credentials in production. Avoid hardcoding permanent credentials.
+
+// 30. UPLOAD FILE TO AWS S3
+
+// const { S3Client, DeleteObjectCommand } =
+//    require("@aws-sdk/client-s3");
+
+// const { Upload } = require("@aws-sdk/lib-storage");
+
+// const s3 = new S3Client({
+//    region: process.env.AWS_REGION
+// });
+
+// Upload file:
+
+// const uploadToS3 = async (file) => {
+//
+//    const upload = new Upload({
+//       client: s3,
+//       params: {
+//          Bucket: process.env.S3_BUCKET,
+//          Key: `uploads/${crypto.randomUUID()}`,
+//          Body: fs.createReadStream(file.path),
+//          ContentType: file.mimetype
+//       }
+//    });
+//
+//    return await upload.done();
+// };
+
+// Save returned object Key in MongoDB.
+
+// S3 Key = Unique object path.
+// Bucket = Storage container.
+// Body = File content.
+// ContentType = File MIME type.
+
+// 31. DELETE FILE FROM S3
+
+// await s3.send(new DeleteObjectCommand({
+//    Bucket: process.env.S3_BUCKET,
+//    Key: media.storageKey
+// }));
+
+// Delete metadata from MongoDB after successful deletion. Check ownership and access permissions first.
+
+// 32. WHAT IS CDN?
+
+// CDN = Content Delivery Network.
+
+// Delivers images, videos and other files from
+// servers geographically closer to users.
+
+// Benefits:
+// 1. Faster media delivery.
+// 2. Reduced load on backend.
+// 3. Better website performance.
+// 4. Improved user experience.
+
+// Examples:
+// Cloudinary CDN.
+// CloudFront.
+// Cloudflare.
+
+// 33. WHAT ARE SIGNED URLS?
+
+// Signed URL = Temporary URL with controlled access.
+
+// Useful for:
+// Private images.
+// Documents.
+// Videos.
+// AWS S3 downloads.
+
+// S3 pre-signed URL:
+// Allows temporary upload or download access.
+
+// Benefits:
+// Frontend can upload directly to S3.
+// Large files need not pass through Express.
+// Access can expire after a specified period.
+
+// IMPORTANT:
+// Keep signing credentials on backend.
+// Validate user's permission before generating URL.
+
+// 34. WHAT IS GRIDFS?
+
+// GridFS = MongoDB mechanism for storing large files.
+
+// Normally MongoDB BSON documents have a 16 MB limit.
+// GridFS stores files as separate chunks.
+
+// Two collections:
+// fs.files = File metadata.
+// fs.chunks = Actual file chunks.
+
+// Useful when files must be stored in MongoDB.
+
+// Install:
+// npm install mongodb mongoose
+
+// GridFS is not the same as storing file paths.
+// It stores actual file content in MongoDB.
+
+// For most typical web media applications, cloud object storage is often simpler.
+
+// 35. GRIDFS BASIC CONCEPT
+
+// const { GridFSBucket } = require("mongodb");
+
+// const bucket = new GridFSBucket(mongoose.connection.db, {
+//    bucketName: "uploads"
+// });
+
+// Upload stream:
+
+// const uploadStream = bucket.openUploadStream("sample.pdf");
+
+// fs.createReadStream("sample.pdf").pipe(uploadStream);
+
+// On finish, uploadStream.id contains the GridFS file ID.
+
+// Download stream:
+
+// bucket.openDownloadStream(fileId).pipe(res);
+
+// Delete:
+
+// await bucket.delete(fileId);
+
+// Use MongoDB ObjectId for the file ID.
+
+// 36. AUDIO AND VIDEO UPLOADS
+
+// Multer can receive audio and video files.
+// Cloudinary and S3 can store them.
+
+// Common audio formats:
+// MP3, WAV, AAC, OGG.
+
+// Common video formats:
+// MP4, MOV, WEBM.
+
+// Typical flow:
+// Upload → Validate → Store → Save metadata → Play.
+
+// HTML audio:
+// <audio controls src="/uploads/song.mp3"></audio>
+
+// HTML video:
+// <video controls width="500">
+//    <source src="/uploads/video.mp4" type="video/mp4">
+// </video>
+
+// Browser support depends on media format and codec.
+
+// 37. WHAT IS FFMPEG?
+
+// FFmpeg = Tool for audio and video processing.
+
+// Install FFmpeg separately.
+
+// Common uses:
+// 1. Compress video.
+// 2. Convert video formats.
+// 3. Extract audio.
+// 4. Generate video thumbnails.
+// 5. Change resolution.
+// 6. Convert audio formats.
+
+// Example command:
+// ffmpeg -i input.mp4 -vf scale=640:-1 output.mp4
+
+// Extract audio:
+// ffmpeg -i video.mp4 -vn audio.mp3
+
+// Generate thumbnail:
+// ffmpeg -i video.mp4 -ss 00:00:05 -frames:v 1 thumb.jpg
+
+// Node.js can run FFmpeg using child_process
+// or packages that wrap FFmpeg.
+
+// Never pass untrusted user input directly into shell commands.
+
+// 38. WHAT IS VIDEO STREAMING?
+
+// Streaming = Play media without downloading the entire file first.
+
+// HTTP Range Requests:
+// Browser requests a specific part of a file.
+
+// Server responds with partial content.
+// Status code: 206 Partial Content.
+
+// Useful for:
+// Video seeking.
+// Large audio files.
+// Media playback.
+
+// res.sendFile() may serve files, but proper
+// range handling is needed for reliable seeking.
+
+// Cloud storage/CDNs can also handle range requests.
+
+// 39. WHAT IS CHUNKED UPLOAD?
+
+// Large files are divided into smaller pieces (chunks).
+
+// Example:
+// 100 MB file → 10 chunks of 10 MB.
+
+// Each chunk uploads separately.
+
+// Benefits:
+// 1. Better handling of large files.
+// 2. Retry failed chunks.
+// 3. Can resume interrupted uploads.
+// 4. Useful for large videos.
+
+// Server/cloud combines the chunks after completion.
