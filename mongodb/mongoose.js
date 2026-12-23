@@ -762,3 +762,121 @@
 // req.query = Gets query string values.
 // $regex = Pattern-based search.
 // $options: "i" = Case-insensitive search.
+
+// 25. SORTING AND PAGINATION
+
+// SORT:
+// 1 = Ascending.
+// -1 = Descending.
+
+// const users = await User.find().sort({ age: 1 });
+
+// LIMIT:
+// const users = await User.find().limit(5);
+
+// SKIP:
+// const users = await User.find().skip(5);
+
+// PAGINATION:
+
+// const page = Number(req.query.page) || 1;
+// const limit = 5;
+
+// const skip = (page - 1) * limit;
+
+// const users = await User.find()
+//    .skip(skip)
+//    .limit(limit);
+
+// const totalUsers = await User.countDocuments();
+
+// Pagination:
+// page 1 = First 5 users.
+// page 2 = Next 5 users.
+// page 3 = Next 5 users.
+
+// 26. MONGOOSE MIDDLEWARE / HOOKS
+
+// Middleware executes before or after certain Mongoose operations.
+
+// Two common types:
+
+// 1. pre()  = Executes before an operation.
+// 2. post() = Executes after an operation.
+
+// Example:
+
+// userSchema.pre("save", function () {
+//    console.log("Before saving user");
+// });
+
+// userSchema.post("save", function (doc) {
+//    console.log("User saved:", doc.name);
+// });
+
+// IMPORTANT:
+// Define hooks BEFORE creating the model.
+
+// Hooks are useful for:
+// Password hashing.
+// Logging.
+// Automatic data processing.
+
+// Note:
+// save hooks do not automatically run for every update method.
+
+// 27. ERROR HANDLING
+
+// Common errors:
+// 1. Validation error.
+// 2. Duplicate key error.
+// 3. Invalid ObjectId.
+// 4. Database connection error.
+// 5. Document not found.
+
+// Example:
+
+// try {
+//    const user = await User.create(req.body);
+//    res.status(201).json(user);
+//
+// } catch (error) {
+//
+//    if (error.code === 11000) {
+//       return res.status(409).json({
+//          message: "Email already exists"
+//       });
+//    }
+//
+//    if (error.name === "ValidationError") {
+//       return res.status(400).json({
+//          message: error.message
+//       });
+//    }
+//
+//    res.status(500).json({
+//       message: "Internal server error"
+//    });
+// }
+
+// 28. IMPORTANT DIFFERENCE: PUT VS PATCH
+
+// PUT = Update/replace resource.
+// PATCH = Update selected fields.
+
+// Example:
+
+// PUT /api/users/123
+// {
+//    "name": "Altaf",
+//    "email": "altaf@gmail.com",
+//    "age": 31
+// }
+
+// PATCH /api/users/123
+// {
+//    "age": 31
+// }
+
+// With PATCH, only selected fields are updated.
+// Use findByIdAndUpdate() with $set-like update behavior for partial updates.
