@@ -182,3 +182,150 @@
 // module.exports = connectDB;
 
 // mongoose.connect() establishes database connection.
+
+// 11. CONNECT DATABASE WITH EXPRESS SERVER
+
+// File: server.js
+
+// require("dotenv").config();
+
+// const express = require("express");
+// const connectDB = require("./config/db");
+
+// const app = express();
+
+// app.use(express.json());
+
+// // Start server only after successful DB connection.
+// const startServer = async () => {
+//    try {
+//       await connectDB();
+//
+//       app.listen(process.env.PORT || 8000, () => {
+//          console.log("Server running");
+//       });
+//
+//    } catch (error) {
+//       console.error(error);
+//       process.exit(1);
+//    }
+// };
+//
+// startServer();
+
+// 12. CREATE MODEL AND COLLECTION
+
+// File: models/userModel.js
+
+// const mongoose = require("mongoose");
+
+// const userSchema = new mongoose.Schema({
+//    name: {
+//       type: String,
+//       required: true
+//    },
+//
+//    email: {
+//       type: String,
+//       required: true
+//    },
+//
+//    age: Number
+//
+// }, { timestamps: true });
+//
+// const User = mongoose.model("User", userSchema);
+//
+// module.exports = User;
+
+// Mongoose creates the collection when needed.
+// Model name User generally maps to users collection.
+// Database name comes from the connection string.
+
+// 13. TEST ATLAS CONNECTION
+
+// Add a test route in server.js:
+
+// app.get("/test-db", async (req, res) => {
+//    try {
+//       const User = require("./models/userModel");
+//
+//       const users = await User.find();
+//
+//       res.json({
+//          message: "Database working",
+//          totalUsers: users.length,
+//          data: users
+//       });
+//
+//    } catch (error) {
+//       res.status(500).json({
+//          message: "Database error"
+//       });
+//    }
+// });
+
+// Run server:
+// node server.js
+
+// Open:
+// http://localhost:8000/test-db
+
+// If connected, you should receive JSON response.
+
+// An empty array means the query succeeded
+// but no users exist yet.
+
+// 14. TEST INSERT DATA INTO ATLAS
+
+// Add another route:
+
+// app.post("/test-insert", async (req, res) => {
+//    try {
+//       const User = require("./models/userModel");
+//
+//       const user = await User.create({
+//          name: "Altaf",
+//          email: "altaf@example.com",
+//          age: 30
+//       });
+//
+//       res.status(201).json({
+//          message: "Data saved in Atlas",
+//          data: user
+//       });
+//
+//    } catch (error) {
+//       res.status(500).json({
+//          message: error.message
+//       });
+//    }
+// });
+
+// Test using Postman:
+// POST http://localhost:8000/test-insert
+
+// Body → none required for this fixed test.
+
+// 15. CHECK DATA IN ATLAS
+
+// Open MongoDB Atlas.
+
+// Go to:
+// Database → Browse Collections / Data Explorer.
+
+// Select:
+// Cluster → myDatabase → users.
+
+// You should see the inserted document.
+
+// Example:
+// {
+//    _id: ObjectId("..."),
+//    name: "Altaf",
+//    email: "altaf@example.com",
+//    age: 30
+// }
+
+// IMPORTANT:
+// Database and collection may be created automatically when the first document is inserted.
