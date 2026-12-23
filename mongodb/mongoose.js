@@ -485,3 +485,118 @@
 // User.deleteMany() = Delete multiple documents.
 // User.findByIdAndDelete() = Delete by ID.
 // User.findOneAndDelete() = Find and delete one.
+
+// 17. WHAT ARE ROUTES?
+
+// Routes define API endpoints. They connect URLs with controller functions.
+
+// File: routes/userRoutes.js
+
+// const express = require("express");
+// const router = express.Router();
+
+// const {
+//    createUser,
+//    getUsers,
+//    getUser,
+//    updateUser,
+//    deleteUser
+// } = require("../controllers/userController");
+
+// // CREATE
+// router.post("/", createUser);
+
+// // READ ALL
+// router.get("/", getUsers);
+
+// // READ ONE
+// router.get("/:id", getUser);
+
+// // UPDATE
+// router.put("/:id", updateUser);
+
+// // DELETE
+// router.delete("/:id", deleteUser);
+
+// module.exports = router;
+
+// router = Creates separate route group.
+// router.get() = Handles GET request.
+// router.post() = Handles POST request.
+// router.put() = Handles PUT request.
+// router.delete() = Handles DELETE request.
+
+// 18. GET ONE USER CONTROLLER
+
+// Add this in userController.js:
+
+// exports.getUser = async (req, res) => {
+//    try {
+//       const user = await User.findById(req.params.id);
+//
+//       if (!user) {
+//          return res.status(404).json({
+//             message: "User not found"
+//          });
+//       }
+//
+//       res.json(user);
+//
+//    } catch (error) {
+//       res.status(400).json({
+//          message: "Invalid ID"
+//       });
+//    }
+// };
+
+
+// 19. CONNECT ROUTES WITH SERVER
+
+// In server.js:
+
+// const userRoutes = require("./routes/userRoutes");
+
+// app.use("/api/users", userRoutes);
+
+// API ENDPOINTS:
+
+// POST   /api/users       = Create user.
+// GET    /api/users       = Get all users.
+// GET    /api/users/:id   = Get one user.
+// PUT    /api/users/:id   = Update user.
+// DELETE /api/users/:id   = Delete user.
+
+// Flow:
+// Request → Route → Controller → Model → MongoDB
+// MongoDB → Model → Controller → Response
+
+// 20. WHAT IS OBJECTID?
+
+// Every MongoDB document has a unique _id.
+
+// Mongoose automatically manages ObjectId fields.
+
+// Example:
+// {
+//    _id: ObjectId("65a123456789123456789abc"),
+//    name: "Altaf"
+// }
+
+// URL:
+// /api/users/65a123456789123456789abc
+
+// Access ID:
+// req.params.id
+
+// Find document:
+// const user = await User.findById(req.params.id);
+
+// Validate ID:
+
+// if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+//    return res.status(400).json({
+//       message: "Invalid ID"
+//    });
+// }
+
+// ObjectId is also used to create relationships between different collections.
