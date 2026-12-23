@@ -90,3 +90,95 @@
 
 // Give application users only the permissions they need.
 // Prefer readWrite access to the required database.
+
+// 6. CONFIGURE NETWORK ACCESS
+
+// Go to Network Access / IP Access List.
+
+// Add your current IP address. Atlas allows connections from permitted IP addresses.
+
+// During development: Add your current public IP.
+
+// Production:
+// Add the backend server's outbound IP address or configure appropriate private networking.
+
+// IMPORTANT:
+// 0.0.0.0/0 allows access attempts from all IP addresses.
+// Avoid it in production unless absolutely necessary and protected by appropriate security controls.
+
+// 7. GET CONNECTION STRING
+
+// Go to:
+// Database → Clusters / Deployments → Connect.
+
+// Select:
+// Drivers → Node.js.
+
+// Copy the connection string.
+
+// Example:
+
+// mongodb+srv://myUser:<password>@cluster0.xxxxx.mongodb.net/myDatabase
+
+// Replace:
+// myUser = Database username.
+// <password> = Database password.
+// cluster0... = Your actual cluster address.
+// myDatabase = Your database name.
+
+// mongodb+srv:// = MongoDB DNS-based connection string.
+
+// IMPORTANT:
+// If password contains special characters like @, # or /,
+// URL-encode those characters in the connection string.
+
+// Never share your connection string publicly.
+
+// 8. CONNECT ATLAS WITH NODE.JS
+
+// Install packages:
+
+// npm init -y
+// npm install express mongoose dotenv
+// npm install -D nodemon
+
+// Project structure:
+
+// project/
+//    server.js
+//    .env
+//    config/
+//       db.js
+//    models/
+//       userModel.js
+
+// 9. CREATE .ENV FILE
+
+// MONGO_URI=mongodb+srv://myUser:password@cluster0.xxxxx.mongodb.net/myDatabase
+// PORT=8000
+
+// .env stores sensitive configuration.
+// Add .env to .gitignore.
+// Never upload credentials to GitHub.
+
+// 10. CONNECT USING MONGOOSE
+
+// File: config/db.js
+
+// const mongoose = require("mongoose");
+
+// const connectDB = async () => {
+//    try {
+//       await mongoose.connect(process.env.MONGO_URI);
+//
+//       console.log("Atlas connected successfully");
+//
+//    } catch (error) {
+//       console.error("Atlas connection failed:", error.message);
+//       process.exit(1);
+//    }
+// };
+
+// module.exports = connectDB;
+
+// mongoose.connect() establishes database connection.
