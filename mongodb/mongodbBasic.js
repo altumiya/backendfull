@@ -338,3 +338,260 @@
 //         { age: 25 }
 //     ]
 // })
+
+// 11. UPDATE DATA
+
+// UPDATE ONE DOCUMENT:
+
+// db.users.updateOne(
+//     { name: "Altaf" },
+//     { $set: { age: 31 } }
+// )
+
+// $set = Updates specified fields.
+
+// UPDATE MULTIPLE DOCUMENTS:
+
+// db.users.updateMany(
+//     { city: "Mumbai" },
+//     { $set: { country: "India" } }
+// )
+
+// INCREASE VALUE:
+
+// db.users.updateOne(
+//     { name: "Altaf" },
+//     { $inc: { age: 1 } }
+// )
+
+// REMOVE A FIELD:
+
+// db.users.updateOne(
+//     { name: "Altaf" },
+//     { $unset: { country: "" } }
+// )
+
+// 12. DELETE DATA
+
+// DELETE ONE DOCUMENT:
+
+// db.users.deleteOne({
+//     name: "Altaf"
+// })
+
+// DELETE MULTIPLE DOCUMENTS:
+
+// db.users.deleteMany({
+//     city: "Mumbai"
+// })
+
+// DELETE ALL DOCUMENTS:
+
+// db.users.deleteMany({})
+
+// WARNING:
+// deleteMany({}) removes all documents in the collection.
+
+// 13. OTHER USEFUL COMMANDS
+
+// COUNT DOCUMENTS:
+
+// db.users.countDocuments()
+
+// SORT ASCENDING:
+
+// db.users.find().sort({ age: 1 })
+
+// SORT DESCENDING:
+
+// db.users.find().sort({ age: -1 })
+
+// LIMIT RESULTS:
+
+// db.users.find().limit(2)
+
+// SKIP RESULTS:
+
+// db.users.find().skip(2)
+
+// SELECT SPECIFIC FIELDS:
+
+// db.users.find(
+//     {},
+//     { name: 1, age: 1, _id: 0 }
+// )
+
+// DISTINCT VALUES:
+
+// db.users.distinct("city")
+
+// 14. NPM PACKAGES FOR NODE.JS + MONGODB
+
+// First create a Node.js project.
+
+// mkdir mongo-project
+// cd mongo-project
+
+// Initialize npm:
+
+// npm init -y
+
+// This creates package.json.
+
+// IMPORTANT NPM PACKAGES:
+
+// 1. mongodb
+//    Official MongoDB Node.js driver.
+//    Connects Node.js directly with MongoDB.
+
+// 2. mongoose
+//    ODM (Object Data Modeling) library.
+//    Provides schemas, models and validation.
+
+// 3. dotenv
+//    Loads environment variables from .env.
+
+// 4. express
+//    Backend framework for creating APIs.
+
+// INSTALL PACKAGES:
+
+// npm install mongodb express dotenv
+
+// For Mongoose-based applications:
+
+// npm install mongoose express dotenv
+
+// IMPORTANT:
+// mongodb and mongoose are two different approaches.
+// You generally choose one for database interaction.
+
+// 15. CONNECT NODE.JS WITH MONGODB USING MONGODB NATIVE DRIVER
+
+// STEP 1: Create project.
+
+// mongo-project/
+//     |
+//     |---- node_modules/
+//     |---- package.json
+//     |---- .env
+//     |---- server.js
+
+// STEP 2: Install packages.
+
+// npm install mongodb dotenv
+
+// STEP 3: Create .env file.
+
+// MONGODB_URL=mongodb://127.0.0.1:27017
+// DB_NAME=mydatabase
+
+// Never expose database passwords or credentials.
+
+// Add .env to .gitignore.
+
+// STEP 4: Create server.js.
+
+// server.js
+
+// Import MongoDB package:
+
+const { MongoClient } = require("mongodb");
+
+// Import dotenv:
+
+require("dotenv").config();
+
+// Define MongoDB URL:
+
+const url = process.env.MONGODB_URL;
+
+// Define database name:
+
+const dbName = process.env.DB_NAME;
+
+// Create MongoDB client:
+
+const client = new MongoClient(url);
+
+// Create async function:
+
+async function connectDB() {
+
+    try {
+
+        // Connect to MongoDB server:
+
+        await client.connect();
+
+        console.log("MongoDB Connected Successfully");
+
+        // Select database:
+
+        const db = client.db(dbName);
+
+        // Select collection:
+
+        const collection = db.collection("users");
+
+        // INSERT DATA:
+
+        await collection.insertOne({
+            name: "Altaf",
+            age: 30,
+            city: "Mumbai"
+        });
+
+        console.log("Data Inserted");
+
+        // FETCH ALL DATA:
+
+        const users = await collection.find({}).toArray();
+
+        console.log("Users:", users);
+
+        // FETCH ONE DOCUMENT:
+
+        const user = await collection.findOne({
+            name: "Altaf"
+        });
+
+        console.log("Single User:", user);
+
+        // UPDATE DATA:
+
+        await collection.updateOne(
+            { name: "Altaf" },
+            { $set: { age: 31 } }
+        );
+
+        console.log("Data Updated");
+
+        // DELETE DATA:
+
+        // Uncomment to test deletion:
+
+        // await collection.deleteOne({
+        //     name: "Altaf"
+        // });
+
+    } catch (error) {
+
+        console.log("MongoDB Error:", error);
+
+    } finally {
+
+        // Close database connection:
+
+        await client.close();
+
+    }
+}
+
+// Execute function:
+
+connectDB();
+
+// STEP 5: RUN PROJECT:
+
+// node server.js
