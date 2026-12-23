@@ -460,3 +460,174 @@
 //    <button type="submit">Update</button>
 //
 // </form>
+
+// 16. UPDATE FORM DATA
+
+// app.post("/update/:id", async (req, res) => {
+//    try {
+//       const id = req.params.id;
+//
+//       if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+//          return res.status(400).send("Invalid ID");
+//       }
+//
+//       const { name, email, age } = req.body;
+//
+//       if (!name || !email || !age) {
+//          return res.status(400).send("All fields required");
+//       }
+//
+//       const userAge = Number(age);
+//
+//       if (!Number.isInteger(userAge) || userAge < 1) {
+//          return res.status(400).send("Invalid age");
+//       }
+//
+//       const result = await usersCollection.updateOne(
+//          { _id: new ObjectId(id) },
+//          {
+//             $set: {
+//                name: name.trim(),
+//                email: email.trim().toLowerCase(),
+//                age: userAge
+//             }
+//          }
+//       );
+//
+//       if (result.matchedCount === 0) {
+//          return res.status(404).send("User not found");
+//       }
+//
+//       res.redirect("/users");
+//
+//    } catch (error) {
+//       res.status(500).send("Update failed");
+//    }
+// });
+
+
+// 17. DELETE DATA USING DELETEONE()
+
+// deleteOne() = Delete the first matching document.
+
+// await usersCollection.deleteOne({
+//    name: "Altaf"
+// });
+
+// Delete using ObjectId:
+
+// app.post("/delete/:id", async (req, res) => {
+//    try {
+//       const id = req.params.id;
+//
+//       if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+//          return res.status(400).send("Invalid ID");
+//       }
+//
+//       const result = await usersCollection.deleteOne({
+//          _id: new ObjectId(id)
+//       });
+//
+//       if (result.deletedCount === 0) {
+//          return res.status(404).send("User not found");
+//       }
+//
+//       res.redirect("/users");
+//
+//    } catch (error) {
+//       res.status(500).send("Delete failed");
+//    }
+// });
+
+// IMPORTANT:
+// HTML forms support GET and POST by default.
+// For actual PUT/PATCH/DELETE requests, use fetch() or an HTTP method override package.
+
+
+// 18. IMPORTANT MONGODB METHODS
+
+// INSERT:
+// insertOne()   = Insert one document.
+// insertMany()  = Insert multiple documents.
+
+// READ:
+// find()        = Find multiple documents.
+// findOne()     = Find one document.
+// countDocuments() = Count matching documents.
+// distinct()    = Get unique values of a field.
+
+// UPDATE:
+// updateOne()   = Update one matching document.
+// updateMany()  = Update multiple matching documents.
+// replaceOne()  = Replace an entire document.
+
+// DELETE:
+// deleteOne()   = Delete one matching document.
+// deleteMany()  = Delete multiple matching documents.
+
+// OTHER:
+// find().sort()  = Sort documents.
+// find().limit() = Limit results.
+// aggregate()    = Perform advanced data operations.
+
+
+// 19. SEARCH DATA FROM DATABASE
+
+// Example URL:
+// /search?name=Altaf
+
+// app.get("/search", async (req, res) => {
+//    const name = req.query.name;
+//
+//    const users = await usersCollection.find({
+//       name: { $regex: name || "", $options: "i" }
+//    }).toArray();
+//
+//    res.render("users", { users });
+// });
+
+// req.query.name = Gets name from URL query string.
+// $regex = Search using a pattern.
+// $options: "i" = Case-insensitive search.
+
+// Example:
+// /search?name=alt
+// Can find Altaf, Altamash, etc.
+
+
+// 20. SORTING AND PAGINATION
+
+// Sort ascending:
+// const users = await usersCollection.find()
+//    .sort({ age: 1 })
+//    .toArray();
+
+// Sort descending:
+// const users = await usersCollection.find()
+//    .sort({ age: -1 })
+//    .toArray();
+
+// Limit results:
+// const users = await usersCollection.find()
+//    .limit(5)
+//    .toArray();
+
+// Skip results:
+// const users = await usersCollection.find()
+//    .skip(5)
+//    .limit(5)
+//    .toArray();
+
+// Pagination formula:
+// const page = 1;
+// const limit = 5;
+// const skip = (page - 1) * limit;
+
+// const users = await usersCollection.find()
+//    .skip(skip)
+//    .limit(limit)
+//    .toArray();
+
+// page = Current page.
+// limit = Number of documents per page.
+// skip = Number of documents to skip.
