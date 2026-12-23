@@ -874,3 +874,149 @@
 
 // MongoDB also supports collection-level JSON Schema validation.
 // It can enforce required fields and data types at database level.
+
+// 26. USEFUL MONGODB COMMANDS
+
+// SHOW DATABASES:
+// show dbs
+
+// CREATE / SWITCH DATABASE:
+// use myDatabase
+
+// SHOW COLLECTIONS:
+// show collections
+
+// INSERT DOCUMENT:
+// db.users.insertOne({ name: "Altaf", age: 30 })
+
+// INSERT MULTIPLE:
+// db.users.insertMany([
+//    { name: "Ali", age: 25 },
+//    { name: "Sara", age: 24 }
+// ])
+
+// FIND ALL:
+// db.users.find()
+
+// FIND ONE:
+// db.users.findOne({ name: "Altaf" })
+
+// UPDATE:
+// db.users.updateOne(
+//    { name: "Altaf" },
+//    { $set: { age: 31 } }
+// )
+
+// DELETE:
+// db.users.deleteOne({ name: "Altaf" })
+
+// COUNT:
+// db.users.countDocuments()
+
+// DROP COLLECTION:
+// db.users.drop()
+
+// DROP DATABASE:
+// db.dropDatabase()
+
+
+// 27. ERROR HANDLING
+
+// Always use try/catch with async database operations.
+
+// try {
+//    const users = await usersCollection.find().toArray();
+//    res.json(users);
+//
+// } catch (error) {
+//    console.error(error);
+//
+//    res.status(500).json({
+//       message: "Internal server error"
+//    });
+// }
+
+// Common HTTP status codes:
+
+// 200 = OK / Successful request.
+// 201 = Created.
+// 400 = Bad request / Invalid data.
+// 401 = Unauthorized.
+// 403 = Forbidden.
+// 404 = Resource not found.
+// 409 = Conflict / Duplicate data.
+// 500 = Internal server error.
+
+
+// 28. IMPORTANT CONCEPTS TO REMEMBER
+
+// MongoClient = Connects Node.js to MongoDB.
+// client.connect() = Establishes database connection.
+// client.db() = Selects database.
+// db.collection() = Selects collection.
+
+// insertOne() = Saves one document.
+// find() = Fetches multiple documents.
+// findOne() = Fetches one document.
+// updateOne() = Updates one document.
+// deleteOne() = Deletes one document.
+
+// ObjectId = Unique MongoDB document identifier.
+
+// req.body = Form/API request data.
+// req.params = Dynamic URL parameters.
+// req.query = URL query parameters.
+
+// res.send() = Sends response.
+// res.json() = Sends JSON response.
+// res.render() = Displays EJS template.
+// res.redirect() = Redirects to another route.
+
+// EJS = Displays dynamic data inside HTML.
+
+// Populate:
+// No populate() in native MongoDB.
+// Use manual queries or $lookup.
+
+// Validation:
+// Validate data before inserting or updating.
+// Use unique indexes for duplicate prevention.
+
+// API:
+// GET = Read.
+// POST = Create.
+// PUT/PATCH = Update.
+// DELETE = Remove.
+
+// COMPLETE FLOW
+
+// 1. User opens /users.
+// 2. Express receives GET request.
+// 3. Route fetches data using MongoDB find().
+// 4. toArray() converts cursor into an array.
+// 5. res.render() sends array to EJS.
+// 6. EJS loops through users.
+// 7. HTML displays database records.
+
+// ADD DATA:
+// 1. User submits EJS form.
+// 2. Browser sends POST request.
+// 3. Express reads req.body.
+// 4. Backend validates data.
+// 5. insertOne() saves data.
+// 6. Browser redirects to /users.
+
+// UPDATE DATA:
+// 1. User clicks Edit.
+// 2. Backend fetches existing user using ObjectId.
+// 3. EJS displays existing values.
+// 4. User submits updated form.
+// 5. updateOne() updates MongoDB.
+// 6. Browser redirects to /users.
+
+// DELETE DATA:
+// 1. User clicks Delete.
+// 2. Browser sends POST request.
+// 3. Backend gets ID from req.params.
+// 4. deleteOne() removes matching document.
+// 5. Browser redirects to /users.
