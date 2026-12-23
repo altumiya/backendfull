@@ -85,3 +85,183 @@
 // WHY .env?
 // Avoid hardcoding database URL and secrets. Never upload .env to GitHub.
 // Add .env to .gitignore.
+
+// 5. CONNECT NODE.JS WITH MONGOOSE
+
+// File: config/db.js
+
+// const mongoose = require("mongoose");
+
+// const connectDB = async () => {
+//    try {
+//       await mongoose.connect(process.env.MONGO_URI);
+//
+//       console.log("MongoDB connected successfully");
+//
+//    } catch (error) {
+//       console.log("Database connection failed:", error.message);
+//       process.exit(1);
+//    }
+// };
+//
+// module.exports = connectDB;
+
+// mongoose.connect() = Connects Node.js with MongoDB.
+// process.env.MONGO_URI = Database URL.
+// process.exit(1) = Stops application after connection failure.
+
+// File: server.js
+
+// require("dotenv").config();
+
+// const express = require("express");
+// const connectDB = require("./config/db");
+// const path = require("path");
+
+// const app = express();
+
+// // Connect to database
+// connectDB();
+
+// // Middleware
+// app.use(express.json());
+// app.use(express.urlencoded({ extended: true }));
+
+// // EJS setup
+// app.set("view engine", "ejs");
+// app.set("views", path.join(__dirname, "views"));
+
+// // Static files
+// app.use(express.static("public"));
+
+// // Start server
+// app.listen(process.env.PORT || 8000, () => {
+//    console.log("Server running");
+// });
+
+// BETTER APPROACH:
+// Start the server only after MongoDB connects.
+
+// connectDB().then(() => {
+//    app.listen(process.env.PORT || 8000, () => {
+//       console.log("Server running");
+//    });
+// });
+
+// Use this approach in your actual application.
+
+// 6. WHAT IS SCHEMA?
+
+// Schema defines the structure of a MongoDB document.
+
+// Example user structure:
+// {
+//    name: String,
+//    email: String,
+//    age: Number
+// }
+
+// WHY SCHEMA?
+// 1. Defines fields.
+// 2. Defines data types.
+// 3. Provides validation.
+// 4. Defines default values.
+// 5. Defines relationships.
+
+// File: models/userModel.js
+
+// const mongoose = require("mongoose");
+
+// // Create schema
+// const userSchema = new mongoose.Schema({
+//    name: {
+//       type: String,
+//       required: true,
+//       trim: true
+//    },
+//
+//    email: {
+//       type: String,
+//       required: true,
+//       unique: true,
+//       lowercase: true,
+//       trim: true
+//    },
+//
+//    age: {
+//       type: Number,
+//       required: true,
+//       min: 1,
+//       max: 100
+//    },
+//
+//    city: {
+//       type: String,
+//       default: "Mumbai"
+//    }
+//
+// }, { timestamps: true });
+
+// timestamps:
+// Automatically creates createdAt and updatedAt.
+
+// 7. DATA TYPES IN MONGOOSE
+
+// String  = Text.
+// Number  = Numeric value.
+// Boolean = true / false.
+// Date    = Date and time.
+// Array   = Multiple values.
+// Object  = Nested object.
+// ObjectId= Reference to another document.
+// Buffer  = Binary data.
+
+// Example:
+
+// const productSchema = new mongoose.Schema({
+//    name: String,
+//    price: Number,
+//    available: Boolean,
+//    tags: [String],
+//    createdAt: Date,
+//    details: {
+//       color: String,
+//       size: String
+//    }
+// });
+
+
+// 8. SCHEMA VALIDATION
+
+// required = Field is compulsory.
+// unique   = Creates a unique index.
+// default  = Default value.
+// min      = Minimum numeric value.
+// max      = Maximum numeric value.
+// minlength= Minimum text length.
+// maxlength= Maximum text length.
+// enum     = Allowed values.
+// match    = Validate using regular expression.
+// trim     = Remove extra spaces.
+// lowercase= Convert text to lowercase.
+
+// Example:
+
+// email: {
+//    type: String,
+//    required: [true, "Email is required"],
+//    unique: true,
+//    match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+// }
+
+// Example enum:
+
+// role: {
+//    type: String,
+//    enum: ["user", "admin"],
+//    default: "user"
+// }
+
+// IMPORTANT:
+// unique is a MongoDB index, not a Mongoose validator.
+// Handle duplicate-key errors (code 11000) separately.
