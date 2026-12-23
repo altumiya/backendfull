@@ -1004,3 +1004,27 @@
 
 // ENV:
 // Stores configuration and sensitive information.
+
+// flow
+// USER / FRONTEND
+//       |
+//       v
+// EXPRESS SERVER
+//       |
+//       v
+// ROUTES
+//       |
+//       v
+// CONTROLLERS
+//       |
+//       v
+// MODELS
+//       |
+//       v
+// SCHEMA
+//       |
+//       v
+// MONGODB DATABASE
+//       |
+//       v
+// RESPONSE TO FRONTEND
