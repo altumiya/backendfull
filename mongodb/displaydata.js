@@ -266,3 +266,197 @@
 //
 // </body>
 // </html>
+
+// 11. SAVE FORM DATA INTO MONGODB
+
+// POST request handles submitted form data.
+
+// app.post("/add-user", async (req, res) => {
+//    try {
+//       const { name, email, age } = req.body;
+//
+//       // Basic validation
+//       if (!name || !email || !age) {
+//          return res.status(400).send("All fields are required");
+//       }
+//
+//       // Convert age from string to number
+//       const userAge = Number(age);
+//
+//       if (!Number.isInteger(userAge) || userAge < 1) {
+//          return res.status(400).send("Invalid age");
+//       }
+//
+//       // Insert into MongoDB
+//       await usersCollection.insertOne({
+//          name: name.trim(),
+//          email: email.trim().toLowerCase(),
+//          age: userAge
+//       });
+//
+//       res.redirect("/users");
+//
+//    } catch (error) {
+//       res.status(500).send("Unable to save user");
+//    }
+// });
+
+// req.body = Contains submitted form data.
+// req.params = Contains URL parameters.
+// req.query = Contains URL query parameters.
+// res.redirect() = Redirect browser to another route.
+
+
+// 12. WHAT IS OBJECTID?
+
+// MongoDB automatically generates a unique _id for documents.
+
+// Example:
+// {
+//    _id: ObjectId("65a123456789123456789abc"),
+//    name: "Altaf"
+// }
+
+// ObjectId is MongoDB's unique document identifier.
+
+// Import it:
+// const { ObjectId } = require("mongodb");
+
+// Find document by ObjectId:
+
+// const user = await usersCollection.findOne({
+//    _id: new ObjectId("65a123456789123456789abc")
+// });
+
+// IMPORTANT:
+// URL parameters arrive as strings.
+// MongoDB _id is stored as ObjectId.
+// Therefore, convert the string into ObjectId.
+
+// Validate before converting:
+
+// const id = req.params.id;
+
+// if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+//    return res.status(400).send("Invalid ID");
+// }
+
+// const objectId = new ObjectId(id);
+
+
+// 13. WHAT ARE DYNAMIC ROUTES AND PARAMS?
+
+// Dynamic route:
+// /users/123
+// /users/456
+
+// Express route:
+
+// app.get("/users/:id", async (req, res) => {
+//    const id = req.params.id;
+//
+//    const user = await usersCollection.findOne({
+//       _id: new ObjectId(id)
+//    });
+//
+//    res.json(user);
+// });
+
+// :id = Dynamic route parameter.
+// req.params.id = Gets the ID from URL.
+
+// Example:
+// /users/123
+// req.params.id = "123"
+
+
+// 14. UPDATE DATA USING UPDATEONE()
+
+// updateOne() = Update the first matching document.
+
+// Syntax:
+
+// collection.updateOne(
+//    { condition },
+//    { $set: { field: value } }
+// );
+
+// Example:
+
+// await usersCollection.updateOne(
+//    { name: "Altaf" },
+//    { $set: { age: 31 } }
+// );
+
+// $set = Add or change field values.
+// $unset = Remove a field.
+// $inc = Increase or decrease a number.
+
+// Increase age by 1:
+
+// await usersCollection.updateOne(
+//    { name: "Altaf" },
+//    { $inc: { age: 1 } }
+// );
+
+// Remove a field:
+
+// await usersCollection.updateOne(
+//    { name: "Altaf" },
+//    { $unset: { age: "" } }
+// );
+
+
+// 15. DISPLAY EDIT FORM WITH EXISTING DATA
+
+// app.get("/edit/:id", async (req, res) => {
+//    try {
+//       const id = req.params.id;
+//
+//       if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+//          return res.status(400).send("Invalid ID");
+//       }
+//
+//       const user = await usersCollection.findOne({
+//          _id: new ObjectId(id)
+//       });
+//
+//       if (!user) {
+//          return res.status(404).send("User not found");
+//       }
+//
+//       // Send existing user data to EJS
+//       res.render("edit", { user });
+//
+//    } catch (error) {
+//       res.status(500).send("Unable to load user");
+//    }
+// });
+
+// views/edit.ejs
+
+// <h2>Edit User</h2>
+//
+// <form action="/update/<%= user._id %>" method="POST">
+//
+//    <input
+//       type="text"
+//       name="name"
+//       value="<%= user.name %>"
+//    >
+//
+//    <input
+//       type="email"
+//       name="email"
+//       value="<%= user.email %>"
+//    >
+//
+//    <input
+//       type="number"
+//       name="age"
+//       value="<%= user.age %>"
+//    >
+//
+//    <button type="submit">Update</button>
+//
+// </form>
