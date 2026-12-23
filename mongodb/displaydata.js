@@ -631,3 +631,246 @@
 // page = Current page.
 // limit = Number of documents per page.
 // skip = Number of documents to skip.
+
+// 21. WHAT IS POPULATE IN MONGODB?
+
+// IMPORTANT:
+// populate() is a Mongoose method.
+// Native MongoDB Driver does NOT have populate().
+
+// In native MongoDB, we can fetch related documents manually.
+
+// Example:
+// users collection:
+// {
+//    _id: ObjectId("..."),
+//    name: "Altaf",
+//    cityId: ObjectId("...")
+// }
+
+// cities collection:
+// {
+//    _id: ObjectId("..."),
+//    city: "Mumbai"
+// }
+
+// Fetch user first:
+
+// const user = await usersCollection.findOne({
+//    name: "Altaf"
+// });
+
+// Fetch related city:
+
+// const citiesCollection = db.collection("cities");
+
+// const city = await citiesCollection.findOne({
+//    _id: user.cityId
+// });
+
+// Combine manually:
+
+// const result = {
+//    ...user,
+//    cityDetails: city
+// };
+
+// This is similar to the result we get using populate().
+
+
+// 22. POPULATE EQUIVALENT USING $LOOKUP
+
+// $lookup = Join data from another collection.
+
+// const result = await usersCollection.aggregate([
+//    {
+//       $lookup: {
+//          from: "cities",
+//          localField: "cityId",
+//          foreignField: "_id",
+//          as: "cityDetails"
+//       }
+//    }
+// ]).toArray();
+
+// from = Collection to join.
+// localField = Field in current collection.
+// foreignField = Matching field in other collection.
+// as = Name of the resulting array.
+
+// This is MongoDB's aggregation-based join. It is not the same method as Mongoose populate.
+
+
+// 23. API USING MONGODB
+
+// API = Application Programming Interface.
+// It allows frontend and backend to exchange data.
+
+// API normally sends and receives JSON.
+
+// GET API: Fetch all users.
+
+// app.get("/api/users", async (req, res) => {
+//    const users = await usersCollection.find().toArray();
+//    res.json(users);
+// });
+
+// GET API: Fetch one user.
+
+// app.get("/api/users/:id", async (req, res) => {
+//    const id = req.params.id;
+//
+//    if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+//       return res.status(400).json({ message: "Invalid ID" });
+//    }
+//
+//    const user = await usersCollection.findOne({
+//       _id: new ObjectId(id)
+//    });
+//
+//    if (!user) {
+//       return res.status(404).json({ message: "User not found" });
+//    }
+//
+//    res.json(user);
+// });
+
+// POST API: Create user.
+
+// app.post("/api/users", async (req, res) => {
+//    const { name, email, age } = req.body;
+//
+//    if (!name || !email || age === undefined) {
+//       return res.status(400).json({
+//          message: "All fields required"
+//       });
+//    }
+//
+//    const userAge = Number(age);
+//
+//    if (!Number.isInteger(userAge) || userAge < 1) {
+//       return res.status(400).json({
+//          message: "Invalid age"
+//       });
+//    }
+//
+//    const result = await usersCollection.insertOne({
+//       name: name.trim(),
+//       email: email.trim().toLowerCase(),
+//       age: userAge
+//    });
+//
+//    res.status(201).json({
+//       message: "User created",
+//       insertedId: result.insertedId
+//    });
+// });
+
+// PUT API: Update user.
+
+// app.put("/api/users/:id", async (req, res) => {
+//    const id = req.params.id;
+//
+//    if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+//       return res.status(400).json({ message: "Invalid ID" });
+//    }
+//
+//    const { name, email, age } = req.body;
+//
+//    const result = await usersCollection.updateOne(
+//       { _id: new ObjectId(id) },
+//       {
+//          $set: {
+//             name,
+//             email,
+//             age: Number(age)
+//          }
+//       }
+//    );
+//
+//    if (!result.matchedCount) {
+//       return res.status(404).json({ message: "User not found" });
+//    }
+//
+//    res.json({ message: "User updated" });
+// });
+
+// DELETE API: Delete user.
+
+// app.delete("/api/users/:id", async (req, res) => {
+//    const id = req.params.id;
+//
+//    if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+//       return res.status(400).json({ message: "Invalid ID" });
+//    }
+//
+//    const result = await usersCollection.deleteOne({
+//       _id: new ObjectId(id)
+//    });
+//
+//    if (!result.deletedCount) {
+//       return res.status(404).json({ message: "User not found" });
+//    }
+//
+//    res.json({ message: "User deleted" });
+// });
+
+
+// 24. GET, POST, PUT, PATCH AND DELETE
+
+// GET    = Read/fetch data.
+// POST   = Create new data.
+// PUT    = Replace/update a resource.
+// PATCH  = Partially update a resource.
+// DELETE = Delete a resource.
+
+// Example:
+// GET    /api/users       → Get all users.
+// GET    /api/users/:id   → Get one user.
+// POST   /api/users       → Create user.
+// PUT    /api/users/:id   → Update user.
+// PATCH  /api/users/:id   → Update selected fields.
+// DELETE /api/users/:id   → Delete user.
+
+
+// 25. MONGODB VALIDATION
+
+// Validation = Checking data before saving it.
+
+// Common validation checks:
+// 1. Name should not be empty.
+// 2. Email should be valid.
+// 3. Age should be a valid number.
+// 4. Required fields must be present.
+// 5. Email should not be duplicated.
+
+// Basic JavaScript email check:
+
+// const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// if (!emailPattern.test(email)) {
+//    return res.status(400).send("Invalid email");
+// }
+
+// Prevent duplicate emails:
+
+// const existingUser = await usersCollection.findOne({
+//    email: email.trim().toLowerCase()
+// });
+
+// if (existingUser) {
+//    return res.status(409).send("Email already exists");
+// }
+
+// Also create a unique index in MongoDB:
+
+// await usersCollection.createIndex(
+//    { email: 1 },
+//    { unique: true }
+// );
+
+// A unique index prevents duplicate email values
+// even when multiple requests arrive simultaneously.
+
+// MongoDB also supports collection-level JSON Schema validation.
+// It can enforce required fields and data types at database level.
