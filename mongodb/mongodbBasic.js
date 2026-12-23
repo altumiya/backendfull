@@ -161,3 +161,180 @@
 // db.runCommand({ ping: 1 })
 
 // If successful, MongoDB is running.
+
+// 7. MONGODB COMPASS
+
+// MongoDB Compass = Graphical User Interface (GUI).
+// It allows us to manage MongoDB without writing every command manually.
+
+// Download:
+// https://www.mongodb.com/try/download/compass
+
+// STEPS:
+
+// 1. Install MongoDB Compass.
+// 2. Open Compass.
+// 3. Enter connection string.
+
+// mongodb://localhost:27017
+
+// 4. Click Connect.
+
+// You can now see:
+
+// - Databases
+// - Collections
+// - Documents
+// - Indexes
+// - Aggregations
+
+// You can also insert, edit and delete documents.
+
+// IMPORTANT:
+
+// MongoDB Shell = Command-based database management.
+// Compass = Visual database management.
+
+// Both connect to the same MongoDB server.
+
+// 8. BASIC MONGODB COMMANDS
+
+// Execute these commands inside mongosh.
+
+// SHOW ALL DATABASES:
+
+// show dbs
+
+// CHECK CURRENT DATABASE:
+
+// db
+
+// CREATE / SWITCH DATABASE:
+
+// use mydatabase
+
+// IMPORTANT:
+// MongoDB creates the database physically only when data is inserted or a collection is created.
+
+// SHOW COLLECTIONS:
+
+// show collections
+
+// CREATE COLLECTION:
+
+// db.createCollection("users")
+
+// DROP COLLECTION:
+
+// db.users.drop()
+
+// DROP CURRENT DATABASE:
+
+// db.dropDatabase()
+
+// WARNING:
+// dropDatabase() deletes the current database.
+
+// 9. INSERT DATA INTO COLLECTION
+
+// CREATE DATABASE:
+
+// use mydatabase
+
+// CREATE COLLECTION:
+
+// db.createCollection("users")
+
+// INSERT ONE DOCUMENT:
+
+// db.users.insertOne({
+//     name: "Altaf",
+//     age: 30,
+//     city: "Mumbai"
+// })
+
+// INSERT MULTIPLE DOCUMENTS:
+
+// db.users.insertMany([
+//     {
+//         name: "Rahul",
+//         age: 25,
+//         city: "Delhi"
+//     },
+//     {
+//         name: "Aman",
+//         age: 27,
+//         city: "Pune"
+//     },
+//     {
+//         name: "Sara",
+//         age: 24,
+//         city: "Mumbai"
+//     }
+// ])
+
+// MongoDB automatically generates _id.
+
+// _id = Unique identifier for each document.
+
+// 10. READ / FETCH DATA
+
+// FETCH ALL DOCUMENTS:
+
+// db.users.find()
+
+// FETCH IN PRETTY FORMAT:
+
+// db.users.find().pretty()
+
+// FIND ONE DOCUMENT:
+
+// db.users.findOne()
+
+// FIND BY NAME:
+
+// db.users.find({ name: "Altaf" })
+
+// FIND BY AGE:
+
+// db.users.find({ age: 25 })
+
+// FIND BY CITY:
+
+// db.users.find({ city: "Mumbai" })
+
+// GREATER THAN:
+
+// db.users.find({ age: { $gt: 25 } })
+
+// LESS THAN:
+
+// db.users.find({ age: { $lt: 30 } })
+
+// GREATER THAN OR EQUAL:
+
+// db.users.find({ age: { $gte: 25 } })
+
+// LESS THAN OR EQUAL:
+
+// db.users.find({ age: { $lte: 25 } })
+
+// NOT EQUAL:
+
+// db.users.find({ age: { $ne: 25 } })
+
+// MULTIPLE CONDITIONS (AND):
+
+// db.users.find({
+//     age: 25,
+//     city: "Delhi"
+// })
+
+// OR CONDITION:
+
+// db.users.find({
+//     $or: [
+//         { city: "Mumbai" },
+//         { age: 25 }
+//     ]
+// })
