@@ -265,3 +265,115 @@
 // IMPORTANT:
 // unique is a MongoDB index, not a Mongoose validator.
 // Handle duplicate-key errors (code 11000) separately.
+
+// 9. WHAT IS MODEL?
+
+// Model is created from a Schema. Model is used to perform database operations.
+
+// Schema = Structure of data.
+// Model  = Tool to interact with collection.
+
+// Create model:
+
+// const User = mongoose.model("User", userSchema);
+
+// module.exports = User;
+
+// Mongoose generally converts "User" into "users" collection. Model methods interact with that collection.
+
+// Export model:
+// module.exports = User;
+
+// Import model in controller:
+// const User = require("../models/userModel");
+
+// 10. WHAT ARE CONTROLLERS?
+
+// Controller contains the actual business logic.
+
+// WHY CONTROLLERS?
+// Keeps routes clean.
+// Avoids writing database logic inside routes.
+
+// Example:
+// Route receives request.
+// Controller processes request.
+// Model communicates with MongoDB.
+// Controller sends response.
+
+// File: controllers/userController.js
+
+// const User = require("../models/userModel");
+
+// 11. CREATE / INSERT DATA
+
+// create() = Creates and saves document.
+
+// exports.createUser = async (req, res) => {
+//    try {
+//       const { name, email, age } = req.body;
+//
+//       const user = await User.create({
+//          name,
+//          email,
+//          age
+//       });
+//
+//       res.status(201).json({
+//          message: "User created",
+//          data: user
+//       });
+//
+//    } catch (error) {
+//       res.status(400).json({
+//          message: error.message
+//       });
+//    }
+// };
+
+// Alternative using new + save():
+
+// const user = new User({
+//    name: "Altaf",
+//    email: "altaf@gmail.com",
+//    age: 30
+// });
+//
+// await user.save();
+
+// create() = Creates and saves in one operation.
+// save()   = Saves a document instance.
+
+// 12. FETCH ALL DATA
+
+// find() = Fetch multiple documents.
+
+// exports.getUsers = async (req, res) => {
+//    try {
+//       const users = await User.find();
+//
+//       res.status(200).json({
+//          total: users.length,
+//          data: users
+//       });
+//
+//    } catch (error) {
+//       res.status(500).json({
+//          message: error.message
+//       });
+//    }
+// };
+
+// Find users older than 25:
+
+// const users = await User.find({
+//    age: { $gt: 25 }
+// });
+
+// Find users from Mumbai:
+
+// const users = await User.find({
+//    city: "Mumbai"
+// });
+
+// find() returns an array of matching documents.
