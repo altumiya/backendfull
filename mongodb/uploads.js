@@ -293,3 +293,302 @@
 
 // Store file metadata in MongoDB.
 // Store the actual binary file in local/cloud storage.
+
+// 13. SAVE UPLOAD INFORMATION IN MONGODB
+
+// const Media = require("../models/mediaModel");
+
+// app.post("/upload", upload.single("image"), async (req, res) => {
+
+//    try {
+
+//       if (!req.file) {
+//          return res.status(400).send("File required");
+//       }
+
+//       const media = await Media.create({
+//          originalName: req.file.originalname,
+//          filename: req.file.filename,
+//          path: req.file.path,
+//          mimeType: req.file.mimetype,
+//          size: req.file.size
+//       });
+
+//       res.status(201).json(media);
+
+//    } catch (error) {
+//       res.status(500).json({ message: error.message });
+//    }
+
+// });
+
+// 14. FETCH UPLOADED FILES
+
+// const media = await Media.find();
+
+// Fetch one file:
+// const media = await Media.findById(req.params.id);
+
+// Fetch user's files:
+// const media = await Media.find({
+//    owner: req.user._id
+// });
+
+// Find only images:
+// const media = await Media.find({
+//    mimeType: { $regex: "^image/" }
+// });
+
+// Sort newest first:
+// const media = await Media.find().sort({ createdAt: -1 });
+
+// 15. DISPLAY UPLOADED IMAGES
+
+// Make local uploads accessible:
+
+// app.use("/uploads", express.static("uploads"));
+
+// In EJS:
+
+// <% media.forEach(file => { %>
+//
+//    <img src="/uploads/<%= file.filename %>" width="200">
+//
+// <% }) %>
+
+// In React:
+
+// <img src={`http://localhost:8000/uploads/${file.filename}`} />
+
+// IMPORTANT:
+// Public static serving is suitable only for public files.
+// Keep private documents outside publicly served directories.
+// Use authenticated download routes for private files.
+
+// 16. MULTIPLE FILE UPLOADS
+
+// Route:
+
+// app.post("/gallery", upload.array("images", 5), async (req, res) => {
+
+//    try {
+
+//       const files = req.files || [];
+
+//       const media = await Media.insertMany(
+//          files.map(file => ({
+//             originalName: file.originalname,
+//             filename: file.filename,
+//             path: file.path,
+//             mimeType: file.mimetype,
+//             size: file.size
+//          }))
+//       );
+
+//       res.json(media);
+
+//    } catch (error) {
+//       res.status(500).json({ message: error.message });
+//    }
+
+// });
+
+// insertMany() saves multiple documents in MongoDB.
+
+// 17. MULTIPLE FILE FIELDS
+
+// const uploadFields = upload.fields([
+//    { name: "profile", maxCount: 1 },
+//    { name: "gallery", maxCount: 5 }
+// ]);
+
+// app.post("/profile", uploadFields, (req, res) => {
+
+//    const profile = req.files.profile;
+//    const gallery = req.files.gallery;
+
+//    res.json({
+//       profile,
+//       gallery
+//    });
+
+// });
+
+// Useful for profile pictures and product galleries.
+
+// 18. UPDATE UPLOADED FILE
+
+// Typical update process:
+
+// 1. Find existing media document.
+// 2. Upload replacement file.
+// 3. Update MongoDB metadata.
+// 4. Delete old physical file.
+// 5. Return updated response.
+
+// IMPORTANT:
+// Upload the new file successfully before deleting old one.
+// Handle failures so you don't lose both files.
+
+// For cloud storage, delete the old cloud asset using its storage-specific identifier.
+
+// 19. DELETE UPLOADED FILE
+
+// const fs = require("fs/promises");
+
+// app.delete("/media/:id", async (req, res) => {
+
+//    try {
+
+//       const media = await Media.findById(req.params.id);
+
+//       if (!media) {
+//          return res.status(404).send("File not found");
+//       }
+
+//       // Delete physical local file.
+//       if (media.storage === "local") {
+//          await fs.unlink(media.path);
+//       }
+
+//       // Then delete database metadata.
+//       await Media.findByIdAndDelete(media._id);
+
+//       res.json({ message: "File deleted" });
+
+//    } catch (error) {
+//       res.status(500).json({ message: error.message });
+//    }
+
+// });
+
+// IMPORTANT:
+// In real applications, check ownership before deletion.
+// Handle missing files and storage failures properly.
+// For S3/Cloudinary, use their delete APIs.
+
+// 20. FETCH AND DOWNLOAD FILES
+
+// Local file download:
+
+// const media = await Media.findById(req.params.id);
+
+// if (!media) {
+//    return res.status(404).send("Not found");
+// }
+
+// res.download(media.path, media.originalName);
+
+// res.download() = Sends file as a download.
+
+// For private files:
+// Authenticate user and check permission first.
+// Never allow users to supply arbitrary filesystem paths.
+
+// 21. FILE UPLOAD USING REACT
+
+// const formData = new FormData();
+
+// formData.append("image", selectedFile);
+
+// fetch("http://localhost:8000/upload", {
+//    method: "POST",
+//    body: formData
+// });
+
+// IMPORTANT:
+// Do NOT manually set Content-Type for FormData.
+// Browser automatically adds multipart boundary.
+
+// selectedFile comes from:
+// <input type="file" onChange={handleChange} />
+
+// 22. UPLOAD PROGRESS USING AXIOS
+
+// axios.post("/upload", formData, {
+
+//    onUploadProgress: (event) => {
+
+//       const progress = Math.round(
+//          (event.loaded * 100) / event.total
+//       );
+
+//       console.log(progress + "% uploaded");
+
+//    }
+
+// });
+
+// Useful for showing upload progress bars. Large file uploads may take time.
+
+// 23. CLOUDINARY
+
+// Cloudinary = Cloud-based media storage and management.
+
+// Why use Cloudinary?
+// 1. Store images and videos online.
+// 2. Resize and compress images.
+// 3. Convert image formats.
+// 4. Generate optimized URLs.
+// 5. Deliver media through CDN.
+
+// Install:
+// npm install cloudinary multer-storage-cloudinary
+
+// .env:
+// CLOUDINARY_CLOUD_NAME=your_cloud_name
+// CLOUDINARY_API_KEY=your_api_key
+// CLOUDINARY_API_SECRET=your_secret
+
+// 24. CONNECT CLOUDINARY
+
+// const cloudinary = require("cloudinary").v2;
+
+// cloudinary.config({
+//    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+//    api_key: process.env.CLOUDINARY_API_KEY,
+//    api_secret: process.env.CLOUDINARY_API_SECRET
+// });
+
+// Credentials stay on backend. Never expose API secret in React.
+
+// 25. MULTER + CLOUDINARY STORAGE
+
+// const { CloudinaryStorage } = require("multer-storage-cloudinary");
+
+// const storage = new CloudinaryStorage({
+//    cloudinary: cloudinary,
+//    params: {
+//       folder: "my-uploads",
+//       allowed_formats: ["jpg", "png", "webp"]
+//    }
+// });
+
+// const upload = multer({ storage });
+
+// Upload route:
+// app.post("/upload", upload.single("image"), (req, res) => {
+//
+//    res.json({
+//       url: req.file.path,
+//       publicId: req.file.filename
+//    });
+//
+// });
+
+// Save the Cloudinary URL and public ID in MongoDB.
+
+// 26. DELETE FROM CLOUDINARY
+
+// const result = await cloudinary.uploader.destroy(publicId);
+
+// publicId = Cloudinary asset identifier.
+// destroy() = Deletes stored asset.
+
+// Save publicId in MongoDB.
+// Needed later to update or delete media.
+
+// For videos, use the appropriate resource type:
+// cloudinary.uploader.destroy(publicId, {
+//    resource_type: "video"
+// });
