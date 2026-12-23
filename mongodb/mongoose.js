@@ -600,3 +600,165 @@
 // }
 
 // ObjectId is also used to create relationships between different collections.
+
+// 21. WHAT IS POPULATE()?
+
+// populate() = Fetch related document details.
+
+// Example:
+// Two collections:
+// users
+// cities
+
+// User document:
+// {
+//    name: "Altaf",
+//    city: ObjectId("...")
+// }
+
+// City document:
+// {
+//    _id: ObjectId("..."),
+//    name: "Mumbai"
+// }
+
+// In userSchema:
+
+// city: {
+//    type: mongoose.Schema.Types.ObjectId,
+//    ref: "City"
+// }
+
+// ref = Model name to which the field refers.
+
+// Fetch user with city details:
+
+// const user = await User.find()
+//    .populate("city");
+
+// Without populate:
+// city contains only ObjectId.
+
+// With populate:
+// city contains the referenced document.
+
+// Select specific fields:
+
+// const user = await User.find()
+//    .populate("city", "name");
+
+// Only fetch city name.
+
+// 22. CREATE RELATIONSHIP BETWEEN MODELS
+
+// Example: User has multiple posts.
+
+// File: models/postModel.js
+
+// const mongoose = require("mongoose");
+
+// const postSchema = new mongoose.Schema({
+//    title: {
+//       type: String,
+//       required: true
+//    },
+//
+//    content: String,
+//
+//    author: {
+//       type: mongoose.Schema.Types.ObjectId,
+//       ref: "User",
+//       required: true
+//    }
+//
+// }, { timestamps: true });
+
+// const Post = mongoose.model("Post", postSchema);
+//
+// module.exports = Post;
+
+// Fetch posts with author details:
+
+// const posts = await Post.find()
+//    .populate("author", "name email");
+
+// This fetches related user details.
+
+// IMPORTANT:
+// populate() does not physically merge collections. It retrieves referenced documents.
+
+// 23. DISPLAY MONGOOSE DATA USING EJS
+
+// Mongoose + Express + EJS can display database data.
+
+// In controller:
+
+// exports.renderUsers = async (req, res) => {
+//    try {
+//       const users = await User.find();
+//
+//       res.render("users", { users });
+//
+//    } catch (error) {
+//       res.status(500).send("Unable to fetch users");
+//    }
+// };
+
+// In routes:
+
+// router.get("/view", renderUsers);
+
+// In server.js:
+
+// app.set("view engine", "ejs");
+
+// In views/users.ejs:
+
+// <h1>All Users</h1>
+//
+// <% users.forEach(user => { %>
+//
+//    <div>
+//       <h3><%= user.name %></h3>
+//       <p><%= user.email %></p>
+//       <p><%= user.age %></p>
+//    </div>
+//
+// <% }) %>
+
+// res.render() = Sends data to EJS template.
+// <%= %> = Displays escaped data.
+// <% %> = Executes JavaScript code.
+
+// 24. SEARCH DATA
+
+// Use query parameters for search.
+
+// Example:
+// /api/users?name=Altaf
+
+// Controller:
+
+// exports.searchUsers = async (req, res) => {
+//    try {
+//       const { name } = req.query;
+//
+//       const users = await User.find({
+//          name: {
+//             $regex: name || "",
+//             $options: "i"
+//          }
+//       });
+//
+//       res.json(users);
+//
+//    } catch (error) {
+//       res.status(500).json({
+//          message: error.message
+//       });
+//    }
+// };
+
+// req.query = Gets query string values.
+// $regex = Pattern-based search.
+// $options: "i" = Case-insensitive search.
