@@ -878,3 +878,223 @@
 // 4. Useful for large videos.
 
 // Server/cloud combines the chunks after completion.
+
+// 40. WHAT IS RESUMABLE UPLOAD?
+
+// Upload continues from where it stopped.
+
+// Example:
+// Upload 70% → Internet disconnects.
+// Reconnect → Continue remaining 30%.
+
+// Common approaches:
+// tus resumable upload protocol.
+// AWS S3 multipart upload.
+// Cloudinary large-file upload.
+
+// Requires:
+// Upload ID.
+// Chunk number.
+// File metadata.
+// Progress tracking.
+// Retry handling.
+// Final file assembly.
+
+// For production, use established upload protocols rather than building resumable upload from scratch.
+
+// 41. FILE UPLOAD SECURITY
+
+// 1. Validate actual file content, not only extension.
+// 2. Restrict allowed file types.
+// 3. Set maximum file size.
+// 4. Limit number of uploaded files.
+// 5. Generate unique filenames.
+// 6. Authenticate users before uploads.
+// 7. Check user permissions.
+// 8. Prevent malicious file uploads.
+// 9. Scan files for malware when appropriate.
+// 10. Avoid exposing private documents publicly.
+// 11. Prevent path traversal.
+// 12. Use rate limiting.
+// 13. Keep cloud credentials private.
+// 14. Use HTTPS.
+// 15. Avoid unlimited memory uploads.
+
+// Never trust req.file data blindly.
+// Client-side validation is not enough.
+
+// 42. FILE UPLOAD ERROR HANDLING
+
+// Common errors:
+// File too large.
+// Unexpected field.
+// Unsupported file type.
+// Missing file.
+// Storage failure.
+// Database failure.
+// Network interruption.
+
+// Example Multer error middleware:
+
+// app.use((err, req, res, next) => {
+//
+//    if (err instanceof multer.MulterError) {
+//       return res.status(400).json({
+//          message: err.message
+//       });
+//    }
+//
+//    if (err) {
+//       return res.status(400).json({
+//          message: "Upload failed"
+//       });
+//    }
+//
+//    next();
+//
+// });
+
+// Place error middleware after routes.
+// Also handle errors from storage and database operations.
+
+// 43. UPLOAD AND DATABASE FAILURE
+
+// IMPORTANT:
+// Uploading a file and saving MongoDB metadata are
+// two separate operations.
+
+// Example problem:
+// File uploaded successfully.
+// MongoDB save fails.
+// Now an unused file remains in storage.
+
+// Solution:
+// 1. Upload file.
+// 2. Save metadata.
+// 3. If database save fails, delete uploaded file.
+// 4. Log cleanup failures.
+// 5. Use retry/cleanup jobs where appropriate.
+
+// For cloud storage, delete the uploaded cloud asset if saving the metadata fails.
+
+// 44. CLEANUP UNUSED FILES
+
+// Sometimes files remain after failed uploads or deletions.
+
+// Cleanup means finding and deleting unused files.
+
+// Common strategies:
+// 1. Delete temporary files after processing.
+// 2. Delete old replacement files.
+// 3. Remove abandoned multipart uploads.
+// 4. Find storage objects without database records.
+// 5. Schedule cleanup jobs.
+
+// Keep cleanup logs and avoid deleting valid user files.
+
+// 45. LOCAL STORAGE VS CLOUDINARY VS AWS S3
+
+// LOCAL STORAGE:
+// Stored on your server.
+// Easy to learn.
+// Suitable for development.
+// Not ideal for multiple production servers.
+
+// CLOUDINARY:
+// Specialized media platform.
+// Image/video transformations.
+// CDN delivery.
+// Convenient for media-heavy websites.
+
+// AWS S3:
+// General cloud object storage.
+// Suitable for documents and large files.
+// Works with CloudFront CDN.
+// More storage configuration required.
+
+// GRIDFS:
+// Stores file contents inside MongoDB.
+// Useful when MongoDB-based file storage is required.
+
+// 46. COMPLETE UPLOAD API STRUCTURE
+
+// POST   /api/media/upload
+// Upload one file.
+
+// POST   /api/media/multiple
+// Upload multiple files.
+
+// GET    /api/media
+// Fetch all media.
+
+// GET    /api/media/:id
+// Fetch one media record.
+
+// DELETE /api/media/:id
+// Delete media.
+
+// PUT    /api/media/:id
+// Replace uploaded file.
+
+// GET    /api/media/:id/download
+// Download private file after authorization.
+
+// 47. IMPORTANT PACKAGES
+
+// multer:
+// Receive file uploads.
+
+// mongoose:
+// Save file metadata in MongoDB.
+
+// sharp:
+// Resize and compress images.
+
+// cloudinary:
+// Upload and manage cloud media.
+
+// multer-storage-cloudinary:
+// Connect Multer with Cloudinary.
+
+// @aws-sdk/client-s3:
+// Connect Node.js with AWS S3.
+
+// @aws-sdk/lib-storage:
+// Manage S3 uploads, including multipart uploads.
+
+// file-type:
+// Detect actual file type using file signatures.
+
+// express-rate-limit:
+// Limit repeated requests.
+
+// FFmpeg:
+// Audio/video conversion and processing.
+
+// 48. WHAT TO LEARN FOR MERN DEVELOPMENT
+
+// BEGINNER:
+// 1. File uploads using Multer.
+// 2. Single and multiple file uploads.
+// 3. Local storage.
+// 4. Save metadata in MongoDB.
+// 5. Fetch and display images.
+// 6. Update and delete files.
+
+// INTERMEDIATE:
+// 7. File validation.
+// 8. React FormData.
+// 9. Upload progress.
+// 10. Cloudinary integration.
+// 11. Image processing using Sharp.
+// 12. Authentication and file permissions.
+
+// ADVANCED:
+// 13. AWS S3.
+// 14. Signed URLs.
+// 15. GridFS.
+// 16. FFmpeg.
+// 17. Video streaming.
+// 18. Chunked and resumable uploads.
+// 19. Malware scanning.
+// 20. Production storage management.
