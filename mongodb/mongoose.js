@@ -377,3 +377,111 @@
 // });
 
 // find() returns an array of matching documents.
+
+// 13. FETCH ONE DOCUMENT
+
+// findOne() = Find first matching document.
+
+// const user = await User.findOne({
+//    email: "altaf@gmail.com"
+// });
+
+// findById() = Find document using _id.
+
+// const user = await User.findById(req.params.id);
+
+// Difference:
+// find()       = Multiple documents.
+// findOne()    = First matching document.
+// findById()   = One document using its ID.
+
+// If no document is found, result is null.
+
+// 14. UPDATE DATA
+
+// findByIdAndUpdate() = Find and update using ID.
+
+// exports.updateUser = async (req, res) => {
+//    try {
+//       const user = await User.findByIdAndUpdate(
+//          req.params.id,
+//          req.body,
+//          {
+//             new: true,
+//             runValidators: true
+//          }
+//       );
+//
+//       if (!user) {
+//          return res.status(404).json({
+//             message: "User not found"
+//          });
+//       }
+//
+//       res.json({
+//          message: "User updated",
+//          data: user
+//       });
+//
+//    } catch (error) {
+//       res.status(400).json({
+//          message: error.message
+//       });
+//    }
+// };
+
+// new: true = Return updated document.
+// runValidators: true = Run schema validators.
+
+// IMPORTANT:
+// Update validators are not enabled by default.
+// Use runValidators: true.
+
+// 15. DELETE DATA
+
+// findByIdAndDelete() = Delete document using ID.
+
+// exports.deleteUser = async (req, res) => {
+//    try {
+//       const user = await User.findByIdAndDelete(req.params.id);
+//
+//       if (!user) {
+//          return res.status(404).json({
+//             message: "User not found"
+//          });
+//       }
+//
+//       res.json({
+//          message: "User deleted"
+//       });
+//
+//    } catch (error) {
+//       res.status(500).json({
+//          message: error.message
+//       });
+//    }
+// };
+
+// 16. OTHER IMPORTANT MONGOOSE METHODS
+
+// CREATE:
+// User.create() = Create one or more documents.
+// user.save()   = Save document instance.
+
+// READ:
+// User.find()       = Find multiple.
+// User.findOne()    = Find one matching document.
+// User.findById()   = Find by ID.
+// User.countDocuments() = Count matching documents.
+
+// UPDATE:
+// User.updateOne() = Update first matching document.
+// User.updateMany() = Update multiple documents.
+// User.findByIdAndUpdate() = Find and update by ID.
+// User.findOneAndUpdate() = Find and update one.
+
+// DELETE:
+// User.deleteOne() = Delete first matching document.
+// User.deleteMany() = Delete multiple documents.
+// User.findByIdAndDelete() = Delete by ID.
+// User.findOneAndDelete() = Find and delete one.
