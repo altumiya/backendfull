@@ -329,3 +329,105 @@
 
 // IMPORTANT:
 // Database and collection may be created automatically when the first document is inserted.
+
+// 16. CONNECT ATLAS USING MONGODB COMPASS
+
+// Open MongoDB Compass.
+
+// Click Add New Connection.
+// Paste your Atlas connection string.
+// Click Connect.
+
+// You can now:
+// View databases.
+// View collections.
+// Insert documents.
+// Update documents.
+// Delete documents.
+// Run queries.
+
+// Compass is a GUI, not the database itself.
+
+// 17. NATIVE MONGODB DRIVER VS MONGOOSE
+
+// Native Driver:
+
+// const { MongoClient } = require("mongodb");
+
+// const client = new MongoClient(process.env.MONGO_URI);
+
+// await client.connect();
+
+// const db = client.db("myDatabase");
+
+// const users = db.collection("users");
+
+// await users.insertOne({ name: "Altaf" });
+
+// MONGOOSE:
+
+// const mongoose = require("mongoose");
+
+// await mongoose.connect(process.env.MONGO_URI);
+
+// const User = require("./models/userModel");
+
+// await User.create({ name: "Altaf" });
+
+// Both can connect to MongoDB Atlas.
+// Mongoose provides schemas, models and validation.
+
+// 18. COMMON ATLAS CONNECTION ERRORS
+
+// 1. IP NOT ALLOWED:
+// Add your current public IP to Network Access.
+
+// 2. AUTHENTICATION FAILED:
+// Check database username and password.
+
+// 3. SPECIAL CHARACTERS IN PASSWORD:
+// URL-encode special characters.
+
+// 4. WRONG CONNECTION STRING:
+// Copy the correct URI from Atlas.
+
+// 5. DATABASE NAME WRONG:
+// Check database name in connection string.
+
+// 6. INTERNET / DNS ISSUE:
+// Check internet and DNS connectivity.
+
+// 7. MISSING ENVIRONMENT VARIABLE:
+// Check dotenv configuration and .env location.
+
+// 8. CONNECTION TIMEOUT:
+// Check IP access list, network and firewall.
+
+// 19. IMPORTANT BEST PRACTICES
+
+// 1. Never expose MongoDB URI in frontend React code.
+// 2. Keep URI inside backend .env.
+// 3. Never upload .env to GitHub.
+// 4. Use strong database passwords.
+// 5. Give minimum required database permissions.
+// 6. Restrict IP access.
+// 7. Use one reusable database connection.
+// 8. Handle connection errors.
+// 9. Use backups for important data.
+// 10. Monitor database usage and storage.
+
+// 20. COMPLETE CONNECTION FLOW
+
+// 1. Create MongoDB Atlas account.
+// 2. Create project.
+// 3. Create cluster/deployment.
+// 4. Create database user.
+// 5. Configure IP access.
+// 6. Copy connection string.
+// 7. Store URI inside .env.
+// 8. Install Mongoose.
+// 9. Connect using mongoose.connect().
+// 10. Create Schema.
+// 11. Create Model.
+// 12. Perform CRUD operations.
+// 13. Check data in Atlas Data Explorer.
