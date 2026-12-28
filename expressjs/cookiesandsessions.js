@@ -220,3 +220,188 @@
 // IMPORTANT:
 // Cookie expiry and server-side session expiry are different.
 // We will cover this in the session section.
+
+// 6. ENCODING AND DECODING COOKIE VALUES
+
+// Cookie values should be encoded when they contain special characters.
+
+// ENCODE:
+
+// const value = encodeURIComponent("Altaf Hussain");
+
+// document.cookie = `username=${value}; Path=/`;
+
+// DECODE:
+
+// const decoded = decodeURIComponent(value);
+
+// console.log(decoded);
+
+// Output:
+// Altaf Hussain
+
+// Avoid storing complex objects directly in cookies.
+
+// JSON can be serialized, but remember that cookie values are readable by the user unless protected separately.
+
+// Signed cookies are not encrypted.
+
+// 7. COOKIES IN NODE.JS AND EXPRESS.JS
+
+// Express provides methods to create and clear cookies.
+
+// INSTALL:
+
+// npm install express cookie-parser
+
+// cookie-parser reads incoming cookies and makes them available through req.cookies.
+
+// IMPORT:
+
+// import express from "express";
+// import cookieParser from "cookie-parser";
+
+// CREATE APPLICATION:
+
+// const app = express();
+
+// MIDDLEWARE:
+
+// app.use(cookieParser());
+
+// IMPORTANT:
+// Cookie-parser is useful for reading ordinary cookies.
+// express-session can parse its own session cookie.
+// cookie-parser is not mandatory for express-session.
+
+// 8. SET COOKIE USING EXPRESS
+
+// res.cookie() creates a cookie in the HTTP response.
+
+// SYNTAX:
+
+// res.cookie(name, value, options);
+
+// EXAMPLE:
+
+// app.get("/set-cookie", (req, res) => {
+
+//     res.cookie("username", "Altaf");
+
+//     res.send("Cookie created");
+
+// });
+
+// Express sends a Set-Cookie response header. The browser receives and stores the cookie.
+
+// SET COOKIE WITH OPTIONS:
+
+// app.get("/set-cookie", (req, res) => {
+
+//     res.cookie("username", "Altaf", {
+
+//         maxAge: 60 * 60 * 1000, // 1 hour (milliseconds)
+
+//         httpOnly: true,
+
+//         secure: false, // Development only over HTTP
+
+//         sameSite: "lax",
+
+//         path: "/"
+
+//     });
+
+//     res.send("Cookie created");
+
+// });
+
+// maxAge in Express is specified in MILLISECONDS.
+// In a raw Set-Cookie header, Max-Age is in SECONDS.
+
+// PRODUCTION:
+// Use secure: true when serving over HTTPS.
+// Configure your proxy correctly when deployed behind one.
+
+// 9. GET / READ COOKIE USING EXPRESS
+
+// cookie-parser reads incoming Cookie headers.
+
+// Access cookies through req.cookies.
+
+// app.get("/get-cookie", (req, res) => {
+
+//     const username = req.cookies.username;
+
+//     console.log(username);
+
+//     res.send(`Username: ${username || "Not found"}`);
+
+// });
+
+// CHECK WHETHER COOKIE EXISTS:
+
+// app.get("/check-cookie", (req, res) => {
+
+//     if (req.cookies.username) {
+
+//         res.send("Cookie exists");
+
+//     } else {
+
+//         res.send("Cookie not found");
+
+//     }
+
+// });
+
+// GET ALL AVAILABLE COOKIES:
+
+// app.get("/all-cookies", (req, res) => {
+
+//     console.log(req.cookies);
+
+//     res.json(req.cookies);
+
+// });
+
+// IMPORTANT:
+// req.cookies only contains cookies available to the server in the incoming request.
+
+// It does not automatically mean the cookie is valid, trusted or authenticated.
+
+// 10. UPDATE AND DELETE COOKIES USING EXPRESS
+
+// UPDATE COOKIE:
+
+// Setting a cookie again with the same name, path and domain updates the existing cookie.
+
+// app.get("/update-cookie", (req, res) => {
+
+//     res.cookie("username", "NewAltaf", {
+//         maxAge: 60 * 60 * 1000,
+//         path: "/"
+//     });
+
+//     res.send("Cookie updated");
+
+// });
+
+// DELETE COOKIE:
+
+// res.clearCookie() sends an expired cookie.
+
+// app.get("/delete-cookie", (req, res) => {
+
+//     res.clearCookie("username", {
+//         path: "/"
+//     });
+
+//     res.send("Cookie deleted");
+
+// });
+
+// IMPORTANT:
+// Use the same relevant Path and Domain settings used when creating the original cookie.
+
+// Do not set a new Max-Age or Expires when clearing it.
