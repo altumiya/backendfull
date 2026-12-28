@@ -2583,3 +2583,131 @@ app.use(cookieParser());
 // If refresh fails:
 // Clear frontend authentication state.
 // Redirect user to login.
+
+// 66. WHAT IS MIDDLEWARE?
+// Middleware is a function with access to:
+
+// req = Request.
+// res = Response.
+// next = Continue to next middleware.
+
+// Common middleware:
+// 1. Authentication middleware.
+// 2. Authorization middleware.
+// 3. Validation middleware.
+// 4. Logging middleware.
+// 5. Rate-limit middleware.
+// 6. Error-handling middleware.
+// 7. Upload middleware.
+
+// GENERAL MIDDLEWARE STRUCTURE:
+// const middleware = (req, res, next) => {
+//
+//     // Perform checks.
+//
+//     next();
+//
+// };
+
+// 67. GLOBAL SECURITY MIDDLEWARE
+
+// server.js
+
+import helmet from "helmet";
+import rateLimit from "express-rate-limit";
+
+// SECURITY HEADERS:
+
+app.use(helmet());
+
+// BODY SIZE LIMIT:
+
+app.use(express.json({
+
+    limit: "20kb"
+
+}));
+
+// RATE LIMIT:
+
+const limiter = rateLimit({
+
+    windowMs: 15 * 60 * 1000,
+
+    max: 100,
+
+    message: "Too many requests"
+
+});
+
+app.use("/api", limiter);
+
+// AUTH RATE LIMIT:
+// Apply stricter limits to login, registration, password reset and OTP endpoints.
+// Consider account-level throttling as well.
+
+// 68. AUTHENTICATION VS AUTHORIZATION MIDDLEWARE
+
+// Authentication middleware:
+// Checks whether the user is logged in.
+// req.user = verified user.
+// Authorization middleware:
+// Checks whether req.user has the required permissions.
+
+// Example:
+//
+// router.delete(
+//
+//     "/products/:id",
+//
+//     requireAuth,
+//
+//     authorize("admin"),
+//
+//     deleteProduct
+//
+// );
+
+// Authentication first.
+// Authorization second.
+// Controller last.
+
+// 69. WHAT IS RBAC VS ABAC?
+
+// RBAC:
+// Role-Based Access Control.
+// Access depends on role.
+
+// Example:
+// Admin can manage all users.
+
+
+// ABAC:
+// Attribute-Based Access Control.
+// Access depends on multiple attributes.
+// Example:
+// Manager can access bookings:
+// - Belonging to their assigned park.
+// - During their assigned shift.
+// - Within their department.
+// RBAC is simpler.
+// ABAC allows more detailed permission decisions.
+
+// 70. WHAT IS API KEY AUTHENTICATION?
+
+// API key identifies an application or client.
+
+// Example:
+// A third-party application accesses your API.
+
+// It sends:
+// x-api-key: SOME_API_KEY
+// Server checks whether the key is valid.
+
+// Common use:
+// Server-to-server communication.
+
+// IMPORTANT:
+// API keys are not a replacement for user authentication.
+// Do not expose secret API keys in frontend JavaScript.
+// Store API keys securely and rotate them when necessary.
