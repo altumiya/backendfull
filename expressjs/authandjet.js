@@ -2417,3 +2417,169 @@ const resetTokenHash = crypto
 
 // IMPORTANT:
 // CORS is NOT a replacement for CSRF protection.
+
+// 60. WHAT IS XSS?
+
+// XSS = Cross-Site Scripting.
+// Attacker injects malicious JavaScript into your application.
+
+// Example:
+// An application displays untrusted user content as HTML.
+// Malicious script executes in another user's browser.
+
+// Possible consequences:
+
+// - Stealing tokens stored in localStorage.
+// - Making authenticated requests.
+// - Reading sensitive page content.
+
+// Protection:
+// 1. Escape untrusted output.
+// 2. Avoid unsafe innerHTML usage.
+// 3. Sanitize HTML when HTML is necessary.
+// 4. Use Content Security Policy.
+// 5. Keep dependencies updated.
+// 6. Prefer HttpOnly cookies for sensitive tokens.
+
+// IMPORTANT:
+// HttpOnly prevents JavaScript from reading a cookie.
+// It does not stop XSS from performing actions using the browser.
+
+// 61. WHAT IS CORS?
+
+// CORS = Cross-Origin Resource Sharing.
+
+// Browser security mechanism controlling cross-origin access.
+//
+// Example:
+
+// Frontend:
+// http://localhost:5173
+// Backend:
+// http://localhost:4000
+
+// Different origins.
+// Backend needs suitable CORS configuration.
+
+// 62. CORS CONFIGURATION
+
+import cors from "cors";
+
+app.use(cors({
+
+    origin: "http://localhost:5173",
+
+    credentials: true
+
+}));
+
+// For browser requests involving cookies:
+
+// Axios:
+// axios.post(
+//     "http://localhost:4000/api/auth/refresh",
+//     {},
+//     {
+//         withCredentials: true
+//     }
+// );
+
+// Fetch:
+//
+// fetch(url, {
+//     credentials: "include"
+// });
+
+// IMPORTANT:
+// Never combine credentials: true with Access-Control-Allow-Origin: *.
+// Use explicit trusted origins.
+// CORS does not authenticate users.
+// CORS does not prevent non-browser clients from calling your API.
+
+// 63. COOKIE-PARSER SETUP
+
+import cookieParser from "cookie-parser";
+
+app.use(cookieParser());
+
+// Reading cookie:
+// const refreshToken = req.cookies.refreshToken;
+
+// Setting cookie:
+// res.cookie("refreshToken", token, cookieOptions);
+
+// Clearing cookie:
+// res.clearCookie("refreshToken", {
+//
+//     httpOnly: true,
+//     secure: true,
+//     sameSite: "lax",
+//     path: "/api/auth"
+//
+// });
+
+// IMPORTANT:
+// Cookie clearing should use matching path/domain attributes.
+// cookie-parser only parses cookies; it does not make them secure.
+
+// 64. AUTHENTICATION IN FRONTEND (REACT)
+
+// After successful login:
+// const response = await axios.post(
+//
+//     "http://localhost:4000/api/auth/login",
+//
+//     {
+//         email,
+//         password
+//     },
+//
+//     {
+//         withCredentials: true
+//     }
+//
+// );
+//
+// Access token:
+// const accessToken = response.data.accessToken;
+// Keep access token in application memory.
+// Send it with protected requests:
+// axios.get(
+//
+//     "http://localhost:4000/api/user/profile",
+//
+//     {
+//
+//         headers: {
+//
+//             Authorization: `Bearer ${accessToken}`
+//
+//         },
+//
+//         withCredentials: true
+//
+//     }
+//
+// );
+
+// 65. AUTOMATIC ACCESS TOKEN REFRESH
+
+// Problem:
+// Access token expires.
+// API returns 401.
+
+// Solution:
+// 1. Frontend calls /api/auth/refresh.
+// 2. Browser sends refresh cookie.
+// 3. Backend verifies and rotates refresh token.
+// 4. Backend returns a new access token.
+// 5. Frontend stores it in memory.
+// 6. Frontend retries original API request.
+
+// IMPORTANT:
+// Use an Axios response interceptor or equivalent logic.
+// Prevent multiple simultaneous refresh calls.
+// Otherwise several requests may try to rotate the same refresh token.
+// If refresh fails:
+// Clear frontend authentication state.
+// Redirect user to login.
