@@ -1395,3 +1395,174 @@ router.get("/profile", requireAuth, getProfile);
 
 // If role = user:
 // Reject.
+
+// 36. ROLE-BASED ACCESS CONTROL (RBAC)
+
+// RBAC = Role-Based Access Control.
+// Users have roles.
+
+// Example:
+
+// user:
+// Can view own profile and manage own bookings.
+
+// admin:
+// Can manage users, bookings and application settings.
+
+// manager:
+// Can manage assigned resources.
+// Permissions are decided using roles.
+
+// 37. AUTHORIZE MIDDLEWARE
+
+// middleware/authMiddleware.js
+
+export const authorize = (...allowedRoles) => {
+
+    return (req, res, next) => {
+
+
+        // Authentication middleware must run first.
+
+        if (!req.user) {
+
+            return res.status(401).json({
+                message: "Authentication required"
+            });
+
+        }
+
+
+        // CHECK ROLE.
+
+        if (!allowedRoles.includes(req.user.role)) {
+
+            return res.status(403).json({
+                message: "Access denied"
+            });
+
+        }
+
+
+        // USER HAS PERMISSION.
+
+        next();
+
+    };
+
+};
+
+// EXAMPLE:
+
+// authorize("admin")
+// Only admin can access.
+// authorize("admin", "manager")
+// Admin or manager can access.
+
+// 38. APPLY ROLE-BASED AUTHORIZATION
+
+router.delete(
+
+    "/users/:id",
+
+    requireAuth,
+
+    authorize("admin"),
+
+    deleteUser
+
+);
+
+// FLOW:
+
+// 1. requireAuth checks identity.
+// 2. authorize checks role.
+// 3. deleteUser performs operation.
+
+// Normal user -> 403 Forbidden.
+// Admin -> Controller executes.
+
+// 39. AUTHENTICATION VS AUTHORIZATION STATUS CODES
+
+// 200 OK:
+// Request successful.
+
+// 201 Created:
+// Resource successfully created.
+
+// 400 Bad Request:
+// Invalid request data.
+
+// 401 Unauthorized:
+// Authentication missing or invalid.
+
+// 403 Forbidden:
+// Authenticated user lacks permission.
+
+// 404 Not Found:
+// Resource does not exist or its existence is intentionally hidden.
+
+// 409 Conflict:
+// Duplicate resource or conflicting operation.
+
+// 429 Too Many Requests:
+// Rate limit exceeded.
+
+// 500 Internal Server Error:
+// Unexpected server-side error.
+
+
+// IMPORTANT:
+// 401 = You are not successfully authenticated.
+// 403 = You are authenticated but cannot perform this action.
+
+// 40. RESOURCE-BASED AUTHORIZATION
+
+// RBAC alone is not always enough.
+// Example:
+// User A has role "user".
+// User B has role "user".
+
+// Both can access their own bookings.
+// But User A must not access User B's booking.
+// This requires ownership checking.
+
+// Example:
+
+export const getBooking = async (req, res) => {
+
+    const booking = await Booking.findById(req.params.id);
+
+
+    if (!booking) {
+
+        return res.status(404).json({
+            message: "Booking not found"
+        });
+
+    }
+
+
+    const isOwner = booking.user.toString() ===
+                    req.user._id.toString();
+
+
+    const isAdmin = req.user.role === "admin";
+
+
+    if (!isOwner && !isAdmin) {
+
+        return res.status(403).json({
+            message: "You cannot access this booking"
+        });
+
+    }
+
+
+    return res.json({ booking });
+
+};
+
+// IMPORTANT:
+// Never trust userId sent by the frontend to decide ownership.
+// Get the authenticated user ID from req.user. Check ownership on the server.
