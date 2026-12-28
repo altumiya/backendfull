@@ -1872,3 +1872,189 @@
 // A cookie does not automatically mean session authentication.
 
 // A session cookie does not automatically mean JWT authentication.
+
+// 41. COMMON INTERVIEW QUESTIONS
+
+// Q1. What is a cookie?
+// A cookie is a small piece of data stored in the browser. It is sent automatically with matching HTTP requests.
+
+// Q2. What is a session?
+// A session maintains user-specific state across requests.
+// In traditional Express sessions, the server stores the session data and the browser stores its session ID.
+
+// Q3. What is the difference between cookies and sessions?
+// Cookies are stored on the client side.
+// Session data is generally stored on the server side. A session commonly uses a cookie to identify the session.
+
+// Q4. What is HttpOnly?
+// It prevents JavaScript from accessing a cookie through
+// document.cookie, helping protect authentication cookies from direct JavaScript theft.
+
+// Q5. What is Secure?
+// It restricts cookie transmission to secure HTTPS connections.
+
+// Q6. What is SameSite?
+// It controls whether cookies are sent with cross-site requests. It helps reduce CSRF risks.
+
+// Q7. What is cookie-parser?
+// It is Express middleware that reads incoming cookies and makes them available through req.cookies.
+
+// Q8. What is express-session?
+// It is Express middleware used to create and manage server-side sessions.
+
+// Q9. Where is session data stored?
+// In a session store such as MemoryStore, Redis or MongoDB. MemoryStore is not suitable for production.
+
+// Q10. What is session fixation?
+// It is an attack where a victim is made to use a session identifier known to an attacker.
+// Regenerating the session ID after login helps prevent it.
+
+// Q11. What is rolling session expiry?
+// It extends the browser cookie's expiry on responses, allowing active users to maintain their session.
+
+// Q12. What is the difference between maxAge and TTL?
+// maxAge controls browser cookie lifetime.
+// TTL controls how long data remains in a session store, depending on that store's configuration.
+
+// Q13. Can JavaScript read an HttpOnly cookie?
+// No. The browser can still send it to the server.
+
+// Q14. How do you log out using sessions?
+// Destroy the server-side session and clear the corresponding session cookie.
+
+// Q15. How do you display session information on React?
+// Call an authenticated backend endpoint. The server reads the session and returns safe user data.
+
+// 42. COMPLETE REQUEST FLOW: REMEMBER THIS
+
+// USER REGISTRATION:
+
+// React -> POST /register -> Express -> MongoDB
+// User information is validated and stored.
+
+// USER LOGIN:
+
+// React -> POST /login -> Express
+// Express verifies credentials.
+// Express regenerates the session ID.
+// Express stores user details in the session store.
+// Express sends the session ID cookie.
+
+// BROWSER:
+
+// Stores the session ID cookie.
+
+// PROTECTED REQUEST:
+
+// React -> GET /dashboard
+// Browser automatically sends the session cookie.
+// Express reads and validates the session.
+// Express accesses the authenticated user.
+// Express returns the requested information.
+
+// UI:
+
+// React displays the returned user information.
+
+// LOGOUT:
+
+// React -> POST /logout
+// Express destroys the server-side session.
+// Express clears the browser cookie.
+// User must authenticate again.
+
+// FINAL FLOW:
+
+// LOGIN
+//   |
+//   v
+// SERVER VALIDATES USER
+//   |
+//   v
+// CREATE SESSION
+//   |
+//   v
+// STORE SESSION DATA
+//   |
+//   v
+// SEND SESSION ID COOKIE
+//   |
+//   v
+// BROWSER STORES COOKIE
+//   |
+//   v
+// BROWSER SENDS COOKIE WITH REQUESTS
+//   |
+//   v
+// SERVER IDENTIFIES SESSION
+//   |
+//   v
+// SERVER RETURNS USER DATA
+//   |
+//   v
+// FRONTEND DISPLAYS DATA
+//   |
+//   v
+// LOGOUT -> DESTROY SESSION + CLEAR COOKIE
+
+// 43. FINAL IMPORTANT POINTS TO REMEMBER
+
+// 1. Cookie = Small data stored in the browser.
+
+// 2. Session = Server-side user-specific state.
+
+// 3. Session ID = Identifier connecting the browser to the server-side session.
+
+// 4. Set-Cookie = Server tells browser to create/update cookie.
+
+// 5. Cookie request header = Browser sends stored cookies.
+
+// 6. document.cookie = JavaScript-accessible cookies.
+
+// 7. req.cookies = Cookies parsed by cookie-parser.
+
+// 8. res.cookie() = Set cookie in Express.
+
+// 9. res.clearCookie() = Clear cookie in Express.
+
+// 10. req.session = Access the current Express session.
+
+// 11. req.session.user = Store user information in session.
+
+// 12. req.session.destroy() = Destroy server-side session.
+
+// 13. req.session.regenerate() = Generate a new session ID.
+
+// 14. cookie.maxAge = Browser cookie lifetime.
+
+// 15. Session store TTL = Server-side session expiration.
+
+// 16. rolling: true = Refresh cookie expiry on responses.
+
+// 17. HttpOnly = JavaScript cannot read the cookie.
+
+// 18. Secure = Use HTTPS for cookie transmission.
+
+// 19. SameSite = Controls cross-site cookie sending.
+
+// 20. CORS credentials = Allow credentialed cross-origin requests when correctly configured.
+
+// 21. MemoryStore = Development only, not production.
+
+// 22. Redis/MongoDB = Possible persistent session stores.
+
+// 23. Regenerate the session ID after authentication.
+
+// 24. Destroy the session at logout.
+
+// 25. Never trust client-side information for authorization.
+
+// 26. Never store passwords in cookies or sessions.
+
+// 27. Never expose session IDs in API responses.
+
+// 28. Use HTTPS, appropriate expiry and CSRF protection.
+
+// 29. Cookie, session and JWT are different concepts.
+
+// 30. A session commonly uses a cookie to maintain identity.
