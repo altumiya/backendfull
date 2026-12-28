@@ -865,3 +865,250 @@
 // Clearing only the browser cookie is not the same as destroying the server-side session.
 
 // For reliable logout, do both.
+
+// 21. HOW TO CHECK WHETHER A SESSION EXISTS
+
+// In an authentication system, check a known property.
+
+// app.get("/dashboard", (req, res) => {
+
+//     if (!req.session.user) {
+
+//         return res.status(401).send("Please login first");
+
+//     }
+
+//     res.send(`Welcome ${req.session.user.name}`);
+
+// });
+
+// 401 = Authentication is required or missing.
+
+// 403 = User is authenticated but not permitted.
+
+// CREATE AUTHENTICATION MIDDLEWARE:
+
+// function isAuthenticated(req, res, next) {
+
+//     if (!req.session.user) {
+
+//         return res.status(401).json({
+//             message: "Please login"
+//         });
+
+//     }
+
+//     next();
+
+// }
+
+// APPLY TO PROTECTED ROUTE:
+
+// app.get("/profile", isAuthenticated, (req, res) => {
+
+//     res.json({
+//         message: "Welcome",
+//         user: req.session.user
+//     });
+
+// });
+
+// Middleware runs before the route handler.
+
+// next() allows the request to continue.
+
+// A real authorization system should also check the user's permissions or role.
+
+// 22. HOW TO DISPLAY SESSION DATA ON THE UI
+
+// Session data is stored on the server.
+// The browser generally only has the session ID cookie.
+
+// To display information, make a request to the backend.
+
+// FRONTEND:
+
+// fetch("http://localhost:4000/profile", {
+
+//     method: "GET",
+
+//     credentials: "include"
+
+// })
+
+// .then(res => res.json())
+
+// .then(data => {
+
+//     document.getElementById("username").innerText =
+//         data.user.name;
+
+// });
+
+// BACKEND:
+
+// app.get("/profile", isAuthenticated, (req, res) => {
+
+//     res.json({
+//         user: {
+//             id: req.session.user.id,
+//             name: req.session.user.name
+//         }
+//     });
+
+// });
+
+// IMPORTANT:
+// The server reads the session.
+// The frontend receives only the information the server returns.
+
+// You cannot directly read server-side session data using document.cookie.
+
+// 23. SESSION LIFETIME / CHANGE SESSION TIMING
+
+// Sessions can have different expiry times.
+
+// Example durations:
+
+// 1 minute  = 60 * 1000 milliseconds.
+// 5 minutes = 5 * 60 * 1000 milliseconds.
+// 30 minutes = 30 * 60 * 1000 milliseconds.
+// 1 hour = 60 * 60 * 1000 milliseconds.
+// 12 hours = 12 * 60 * 60 * 1000 milliseconds.
+// 1 day = 24 * 60 * 60 * 1000 milliseconds.
+// 7 days = 7 * 24 * 60 * 60 * 1000 milliseconds.
+
+// SET SESSION COOKIE TO 30 MINUTES:
+
+// app.use(session({
+
+//     secret: process.env.SESSION_SECRET,
+
+//     resave: false,
+
+//     saveUninitialized: false,
+
+//     cookie: {
+
+//         maxAge: 30 * 60 * 1000
+
+//     }
+
+// }));
+
+// SET SESSION COOKIE TO 1 DAY:
+
+// cookie: {
+//     maxAge: 24 * 60 * 60 * 1000
+// }
+
+// SET SESSION COOKIE TO 7 DAYS:
+
+// cookie: {
+//     maxAge: 7 * 24 * 60 * 60 * 1000
+// }
+
+// IMPORTANT:
+// cookie.maxAge is a browser-cookie lifetime.
+// It does not, by itself, guarantee that the server-side session store deletes the session at exactly that time.
+
+// Configure the session store's TTL/expiration policy too.
+
+// 24. SESSION COOKIE EXPIRY VS SESSION STORE EXPIRY
+
+// There are two important expiry mechanisms.
+
+// A. BROWSER COOKIE EXPIRY:
+
+// Controls how long the browser keeps the session ID cookie.
+
+// Example:
+
+// cookie: {
+//     maxAge: 30 * 60 * 1000
+// }
+
+// B. SERVER SESSION STORE EXPIRY:
+
+// Controls how long the actual session data remains in
+// MemoryStore, MongoDB, Redis or another session store.
+
+// Example:
+
+// The browser keeps the session ID for 30 minutes.
+// The server-side store also expires the session after an appropriate period.
+
+// These settings should be coordinated.
+
+// WHY?
+
+// Situation 1:
+// Browser cookie expires, but server session still exists.
+
+// The browser no longer sends the cookie.
+// The user normally cannot access that session through ordinary browser requests.
+
+// Situation 2:
+// Server session expires, but browser cookie still exists.
+
+// Browser sends the old session ID.
+// Server cannot find the session.
+// User must authenticate again.
+
+// IMPORTANT:
+// Session expiration is not just about deleting a cookie.
+
+// 25. SLIDING SESSION / AUTOMATIC TIME EXTENSION
+
+// Sometimes we want the session to remain active while the user is actively using the website.
+
+// This is called a sliding or rolling expiration.
+
+// Example:
+
+// Session duration = 30 minutes.
+
+// User makes a request.
+// Cookie expiry is extended to 30 minutes from that response.
+
+// User continues activity.
+// Cookie expiry keeps getting extended.
+
+// User stops activity.
+// Cookie eventually expires.
+
+// EXPRESS OPTION:
+
+// rolling: true
+
+// EXAMPLE:
+
+// app.use(session({
+
+//     secret: process.env.SESSION_SECRET,
+
+//     resave: false,
+
+//     saveUninitialized: false,
+
+//     rolling: true,
+
+//     cookie: {
+
+//         maxAge: 30 * 60 * 1000,
+
+//         httpOnly: true,
+
+//         secure: true,
+
+//         sameSite: "lax"
+
+//     }
+
+// }));
+
+// IMPORTANT:
+// Rolling refreshes the cookie expiry on responses.
+// Configure your session store appropriately too.
+
+// A background browser tab that makes no requests does not automatically extend a session.
