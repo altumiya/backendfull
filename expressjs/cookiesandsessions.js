@@ -1392,3 +1392,276 @@
 // Set and verify the store TTL according to the adapter's current documentation and expiration behavior.
 
 // The session store can automatically clean expired records, depending on its configuration.
+
+// 31. COMPLETE LOGIN AND LOGOUT FLOW USING SESSIONS
+
+// LOGIN ROUTE:
+
+// app.post("/login", async (req, res) => {
+
+//     const { email, password } = req.body;
+
+//     // 1. Find user in MongoDB.
+//     // 2. Compare password using bcrypt.
+//     // 3. Reject invalid credentials.
+
+//     const user = {
+//         id: 101,
+//         name: "Altaf",
+//         email: email,
+//         role: "user"
+//     };
+
+//     // Regenerate old session ID after authentication.
+
+//     req.session.regenerate((err) => {
+
+//         if (err) {
+//             return res.status(500).json({
+//                 message: "Login failed"
+//             });
+//         }
+
+//         // Store only necessary information.
+
+//         req.session.user = {
+
+//             id: user.id,
+
+//             name: user.name,
+
+//             role: user.role
+
+//         };
+
+//         req.session.createdAt = Date.now();
+
+//         req.session.lastSeenAt = Date.now();
+
+//         req.session.save((err) => {
+
+//             if (err) {
+//                 return res.status(500).json({
+//                     message: "Session could not be saved"
+//                 });
+//             }
+
+//             res.json({
+//                 message: "Login successful",
+//                 user: req.session.user
+//             });
+
+//         });
+
+//     });
+
+// });
+
+// CHECK LOGIN:
+
+// app.get("/api/me", (req, res) => {
+
+//     if (!req.session.user) {
+
+//         return res.status(401).json({
+//             message: "Not logged in"
+//         });
+
+//     }
+
+//     res.json({
+//         loggedIn: true,
+//         user: req.session.user
+//     });
+
+// });
+
+// LOGOUT:
+
+// app.post("/logout", (req, res) => {
+
+//     req.session.destroy((err) => {
+
+//         if (err) {
+//             return res.status(500).json({
+//                 message: "Logout failed"
+//             });
+//         }
+
+//         res.clearCookie("connect.sid", {
+//             path: "/"
+//         });
+
+//         res.json({
+//             message: "Logout successful"
+//         });
+
+//     });
+
+// });
+
+// CHECK AUTHENTICATION FOR PROTECTED ROUTES:
+
+// app.get("/dashboard", isAuthenticated, (req, res) => {
+
+//     res.json({
+//         message: `Welcome ${req.session.user.name}`
+//     });
+
+// });
+
+// 32. COOKIE VS SESSION: MAIN DIFFERENCES
+
+// COOKIE:
+
+// 1. Stored in browser.
+// 2. Data is sent with matching HTTP requests.
+// 3. Can contain small pieces of information.
+// 4. Can be read by JavaScript unless HttpOnly.
+// 5. Can be persistent or session-based.
+// 6. User can inspect and potentially modify unprotected data.
+// 7. Not suitable for storing passwords or sensitive data.
+
+// SESSION:
+
+// 1. Session data is generally stored on the server.
+// 2. Browser usually stores only the session ID.
+// 3. Session data can be larger than cookie data.
+// 4. Session data is not directly accessible through document.cookie.
+// 5. Session lifetime depends on cookie and store configuration.
+// 6. Server can destroy or invalidate sessions.
+// 7. Commonly used for authentication.
+
+// IMPORTANT:
+// Sessions often USE cookies to maintain their identity.
+
+// Therefore:
+// Cookies and sessions are not necessarily alternatives.
+
+// A common authentication system uses BOTH.
+
+// 33. COOKIE VS LOCALSTORAGE VS SESSIONSTORAGE
+
+// COOKIE:
+
+// Stored by the browser.
+// Automatically sent with matching HTTP requests.
+// Can have HttpOnly, Secure and SameSite protections.
+// Has relatively small storage capacity.
+
+// LOCALSTORAGE:
+
+// Stored in the browser.
+// Remains after browser restart until cleared.
+// Not automatically sent with HTTP requests.
+// Accessible through JavaScript.
+// Can store larger values than cookies.
+
+// SESSIONSTORAGE:
+
+// Stored in the browser.
+// Usually lasts for the lifetime of the tab's page session.
+// Not automatically sent with HTTP requests.
+// Accessible through JavaScript.
+
+// EXAMPLES:
+
+// localStorage.setItem("theme", "dark");
+
+// localStorage.getItem("theme");
+
+// localStorage.removeItem("theme");
+
+// sessionStorage.setItem("step", "2");
+
+// sessionStorage.getItem("step");
+
+// sessionStorage.clear();
+
+// IMPORTANT SECURITY DIFFERENCE:
+
+// JavaScript-accessible storage can be exposed if an attacker successfully executes malicious JavaScript (XSS).
+
+// HttpOnly cookies prevent JavaScript from directly reading the cookie value.
+
+// HttpOnly does not prevent every consequence of XSS.
+
+// 34. COOKIE SECURITY: IMPORTANT ADVANCED CONCEPTS
+
+// 1. HttpOnly:
+
+// Prevents client-side JavaScript from reading the cookie. Recommended for session ID and authentication cookies.
+
+// 2. Secure:
+
+// Sends the cookie over HTTPS connections.
+// Use in production.
+
+// 3. SameSite:
+
+// Helps restrict cross-site cookie sending.
+// Lax is a common starting point.
+
+// 4. Strong session secret:
+
+// Use a long, unpredictable secret from environment variables.
+
+// 5. Regenerate session ID:
+
+// Regenerate after successful login and privilege changes.
+
+// 6. Destroy session:
+
+// Destroy the server-side session at logout.
+
+// 7. Expiry:
+
+// Set appropriate idle and absolute timeouts.
+
+// 8. CSRF protection:
+
+// Cookies are automatically attached to matching requests.
+// Attackers may try to abuse this behavior through CSRF.
+
+// Use appropriate CSRF tokens and other defenses for sensitive state-changing requests.
+
+// SameSite is useful but is not a complete replacement.
+
+// 9. XSS protection:
+
+// Never insert untrusted user input into HTML unsafely. Validate and escape user-provided content.
+
+// HttpOnly helps protect cookie confidentiality, but XSS can still perform actions as the victim.
+
+// 10. Never store passwords in cookies or sessions.
+
+// 11. Never expose session IDs in API responses.
+
+// 12. Do not trust client-provided role information.
+
+// Always verify permissions on the server.
+
+// 35. SIGNED COOKIE VS ENCRYPTED COOKIE
+
+// SIGNED COOKIE:
+
+// A signature helps detect whether cookie data was modified.
+
+// If someone changes the value, signature verification fails.
+
+// However, the original cookie value is still readable.
+
+// ENCRYPTED COOKIE:
+
+// Encryption protects the confidentiality of cookie contents.
+
+// Data cannot be understood without the correct decryption key.
+
+// IMPORTANT:
+// Signing is NOT the same as encryption.
+
+// express-session signs its session ID cookie.
+
+// The actual session data remains in the session store.
+
+// A strong authentication system should generally store only an opaque session identifier in the browser.
