@@ -2129,3 +2129,135 @@ const resetTokenHash = crypto
 // Rate-limit reset requests.
 
 // IMPORTANT: The database stores the hash, not the raw reset token.
+
+// 51. EMAIL VERIFICATION
+
+// Purpose:
+// Confirm that the email address belongs to the user.
+
+// FLOW:
+// 1. User registers.
+// 2. Server generates random verification token.
+// 3. Server stores its hash and expiration.
+// 4. Server sends verification link.
+// 5. User opens the link.
+// 6. Server verifies token.
+// 7. Server marks isEmailVerified = true.
+// 8. Token is consumed.
+
+// Email verification and password reset should use separate tokens with separate purposes and validation logic.
+
+// 52. WHAT IS MFA / 2FA?
+
+// MFA = Multi-Factor Authentication.
+
+// 2FA = Two-Factor Authentication.
+
+// Password-only login:
+
+// Something you know.
+
+// MFA adds another factor:
+// Something you have.
+// Something you are.
+
+// Examples:
+// Password + authenticator app code.
+// Password + security key.
+// Password + biometric verification.
+
+// Common MFA methods:
+// 1. TOTP authenticator applications.
+// 2. WebAuthn / passkeys.
+// 3. Hardware security keys.
+// 4. Email codes.
+// 5. SMS codes.
+
+// Stronger phishing-resistant options such as passkeys are preferable where supported.
+// After password verification, server asks for second factor.
+// Only after successful verification should full authentication be established.
+
+// 53. WHAT ARE COOKIES?
+
+// Cookies are small pieces of data stored in the browser.
+// Server can create cookies.
+// Browser automatically sends matching cookies with requests.
+// Example:
+
+// Server:
+// res.cookie("refreshToken", token, options);
+
+// Browser stores cookie.
+
+// Browser later sends:
+
+// Cookie: refreshToken=TOKEN_VALUE
+
+// Server reads:
+
+// req.cookies.refreshToken
+
+// Requires:
+
+// npm install cookie-parser
+
+// app.use(cookieParser());
+
+// 54. COOKIE TYPES / OPTIONS
+
+// httpOnly:
+// Prevents JavaScript from reading cookie.
+
+// secure:
+// Requires HTTPS.
+
+// sameSite:
+// Helps control cross-site cookie sending.
+
+// strict:
+// More restrictive cross-site behavior.
+
+// lax:
+// Allows certain top-level navigation requests.
+
+// none:
+// Allows cross-site cookie use, but requires secure: true.
+
+// maxAge:
+// Controls lifetime.
+//
+// expires:
+// Defines absolute expiry.
+
+// path:
+// Controls applicable URL paths.
+
+// domain:
+// Controls which domain receives the cookie.
+
+// IMPORTANT:
+// Avoid setting a broad domain unless necessary.
+
+// 55. WHAT IS SESSION AUTHENTICATION?
+
+// Session = Server-maintained authentication state.
+// FLOW:
+
+// 1. User logs in.
+// 2. Server verifies password.
+// 3. Server creates a session record.
+// 4. Server sends session ID in a cookie.
+// 5. Browser stores cookie.
+// 6. Browser sends cookie with future requests.
+// 7. Server finds session ID in session store.
+// 8. Server identifies authenticated user.
+
+// Example:
+// Browser cookie:
+// sessionId = RANDOM_SESSION_ID
+// Server-side session:
+// {
+//     sessionId: "RANDOM_SESSION_ID",
+//     userId: "USER_ID",
+//     expiresAt: "..."
+// }
