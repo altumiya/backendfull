@@ -1566,3 +1566,336 @@ export const getBooking = async (req, res) => {
 // IMPORTANT:
 // Never trust userId sent by the frontend to decide ownership.
 // Get the authenticated user ID from req.user. Check ownership on the server.
+
+// 41. WHAT IS REFRESH TOKEN ROTATION?
+
+// Refresh token rotation = Replacing the old refresh token with a new refresh token whenever it is used.
+
+// Example:
+// Login:
+// Refresh Token A.
+
+// First refresh:
+// Token A is revoked.
+// Token B is issued.
+
+// Second refresh:
+// Token B is revoked.
+// Token C is issued.
+
+// Token A and B cannot be reused.
+
+// WHY ROTATION?
+
+// If someone steals an old refresh token and tries to reuse it, the server can detect suspicious reuse.
+// It can revoke the entire token family.
+
+// 42. REFRESH TOKEN CONTROLLER
+
+// Refresh endpoint:
+// POST /api/auth/refresh
+
+// cookie-parser must be installed.
+
+// This example demonstrates rotation.
+// For production, use a MongoDB transaction for consuming the old token and creating its replacement as one atomic operation.
+
+import jwt from "jsonwebtoken";
+import User from "../models/UserModel.js";
+import Session from "../models/SessionModel.js";
+
+import {
+    createAccessToken,
+    createRefreshToken,
+    hashRefreshToken
+} from "../utils/tokenUtils.js";
+
+export const refreshAccessToken = async (req, res, next) => {
+
+    try {
+
+
+        // 1. GET REFRESH TOKEN FROM COOKIE.
+
+        const rawRefreshToken = req.cookies.refreshToken;
+
+
+        if (!rawRefreshToken) {
+
+            return res.status(401).json({
+                message: "Refresh token missing"
+            });
+
+        }
+
+
+        // 2. HASH TOKEN.
+
+        const refreshTokenHash = hashRefreshToken(rawRefreshToken);
+
+
+        // 3. FIND STORED SESSION.
+
+        const session = await Session.findOne({
+            refreshTokenHash
+        });
+
+
+        if (!session) {
+
+            return res.status(401).json({
+                message: "Invalid refresh token"
+            });
+
+        }
+
+
+        // 4. DETECT REUSE OF REVOKED TOKEN.
+
+        if (session.revokedAt) {
+
+            // Someone may be reusing a previously consumed token.
+            // Revoke all active sessions in this token family.
+
+            await Session.updateMany(
+
+                {
+                    familyId: session.familyId,
+                    revokedAt: null
+                },
+
+                {
+                    $set: {
+                        revokedAt: new Date()
+                    }
+                }
+
+            );
+
+            return res.status(401).json({
+                message: "Refresh token reuse detected"
+            });
+
+        }
+
+
+        // 5. CHECK EXPIRATION.
+
+        if (session.expiresAt <= new Date()) {
+
+            return res.status(401).json({
+                message: "Refresh token expired"
+            });
+
+        }
+
+
+        // 6. ATOMICALLY CONSUME OLD TOKEN.
+
+        const consumedSession = await Session.findOneAndUpdate(
+
+            {
+                _id: session._id,
+                revokedAt: null
+            },
+
+            {
+                $set: {
+                    revokedAt: new Date()
+                }
+
+            },
+
+            {
+                new: true
+            }
+
+        );
+
+
+        if (!consumedSession) {
+
+            return res.status(401).json({
+                message: "Refresh token already used"
+            });
+
+        }
+
+
+        // 7. FIND CURRENT USER.
+
+        const user = await User.findById(session.userId);
+
+
+        if (!user || !user.isActive) {
+
+            return res.status(401).json({
+                message: "Account unavailable"
+            });
+
+        }
+
+
+        // 8. GENERATE NEW TOKENS.
+
+        const newAccessToken = createAccessToken(user);
+
+        const newRefreshToken = createRefreshToken();
+
+
+        // 9. SAVE NEW SESSION WITH SAME FAMILY ID.
+
+        await Session.create({
+
+            userId: user._id,
+
+            refreshTokenHash: hashRefreshToken(newRefreshToken),
+
+            familyId: session.familyId,
+
+            expiresAt: new Date(
+                Date.now() + 7 * 24 * 60 * 60 * 1000
+            )
+
+        });
+
+
+        // 10. UPDATE COOKIE.
+
+        res.cookie(
+            "refreshToken",
+            newRefreshToken,
+            cookieOptions
+        );
+
+
+        // 11. RETURN NEW ACCESS TOKEN.
+
+        return res.json({
+
+            accessToken: newAccessToken,
+
+            message: "Access token refreshed"
+
+        });
+
+    }
+
+    catch (error) {
+
+        next(error);
+
+    }
+
+};
+
+// IMPORTANT:
+// The code demonstrates the flow, not a complete transactional implementation.
+
+// In production:
+// - Atomically revoke the old token and create the new session.
+// - Handle concurrent refresh requests.
+// - Serialize refresh calls on the frontend.
+// - Preserve token-family history to detect reuse.
+// - Consider revoking all sessions when reuse is detected.
+
+// A database transaction is particularly useful here.
+
+// 43. WHAT IS LOGOUT?
+
+// Logout = Ending an authenticated session.
+
+// IMPORTANT:
+// Removing a JWT from frontend memory does not revoke it.
+// A valid access JWT may remain usable until expiration.
+
+// To log out properly:
+// 1. Revoke refresh session in database.
+// 2. Clear refresh token cookie.
+// 3. Remove access token from frontend memory.
+// 4. Optionally revoke all sessions.
+
+// 44. LOGOUT CONTROLLER
+
+export const logout = async (req, res, next) => {
+
+    try {
+
+
+        // 1. GET REFRESH TOKEN.
+
+        const rawRefreshToken = req.cookies.refreshToken;
+
+
+        // 2. REVOKE REFRESH SESSION.
+
+        if (rawRefreshToken) {
+
+            await Session.updateOne(
+
+                {
+                    refreshTokenHash: hashRefreshToken(rawRefreshToken),
+
+                    userId: req.user._id,
+
+                    revokedAt: null
+
+                },
+
+                {
+                    $set: {
+                        revokedAt: new Date()
+                    }
+                }
+
+            );
+
+        }
+
+
+        // 3. CLEAR COOKIE.
+
+        res.clearCookie("refreshToken", {
+
+            httpOnly: true,
+
+            secure: process.env.NODE_ENV === "production",
+
+            sameSite: "lax",
+
+            path: "/api/auth"
+
+        });
+
+
+        // 4. SEND RESPONSE.
+
+        return res.json({
+
+            message: "Logout successful"
+
+        });
+
+    }
+
+    catch (error) {
+
+        next(error);
+
+    }
+
+};
+
+// IMPORTANT:
+
+// Access token still exists until it expires.
+
+// With the tokenVersion check in requireAuth, you can invalidate all existing access tokens by incrementing:
+
+// await User.updateOne(
+//     { _id: req.user._id },
+//     { $inc: { tokenVersion: 1 } }
+// );
+
+// This invalidates all tokens carrying the previous version.
+// Alternatively, use a token denylist or session lookup.
