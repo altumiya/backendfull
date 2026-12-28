@@ -1112,3 +1112,283 @@
 // Configure your session store appropriately too.
 
 // A background browser tab that makes no requests does not automatically extend a session.
+
+// 26. IDLE TIMEOUT VS ABSOLUTE TIMEOUT
+
+// IDLE TIMEOUT:
+
+// The session expires after a period of inactivity.
+
+// Example:
+// User does not make a request for 30 minutes. Session is considered expired.
+
+// ABSOLUTE TIMEOUT:
+
+// Session expires after a fixed period from login, even if the user remains active.
+
+// Example:
+// User logs in at 9 AM.
+// Absolute lifetime = 12 hours.
+// Session expires by 9 PM.
+
+// You can implement both.
+
+// EXAMPLE:
+
+// const IDLE_TIMEOUT = 30 * 60 * 1000;
+
+// const ABSOLUTE_TIMEOUT = 12 * 60 * 60 * 1000;
+
+// app.use((req, res, next) => {
+
+//     if (!req.session.user) {
+
+//         return next();
+
+//     }
+
+//     const now = Date.now();
+
+//     const idleExpired =
+//         now - req.session.lastSeenAt > IDLE_TIMEOUT;
+
+//     const absoluteExpired =
+//         now - req.session.createdAt > ABSOLUTE_TIMEOUT;
+
+//     if (idleExpired || absoluteExpired) {
+
+//         return req.session.destroy((err) => {
+
+//             if (err) {
+//                 return res.status(500).end();
+//             }
+
+//             res.clearCookie("connect.sid", {
+//                 path: "/"
+//             });
+
+//             return res.status(401).json({
+//                 message: "Session expired. Please log in."
+//             });
+
+//         });
+
+//     }
+
+//     req.session.lastSeenAt = now;
+
+//     next();
+
+// });
+
+// IMPORTANT:
+// Set both timestamps when creating the authenticated session.
+
+// req.session.createdAt = Date.now();
+// req.session.lastSeenAt = Date.now();
+
+// For a production implementation, also coordinate this with rolling cookie expiry and the session store TTL.
+
+// An absolute timeout must not be extended by user activity.
+
+// 27. MANUALLY SAVE A SESSION
+
+// express-session normally saves a modified session when the response ends.
+
+// However, sometimes we need to save it explicitly.
+
+// SYNTAX:
+
+// req.session.save(callback);
+
+// EXAMPLE:
+
+// app.post("/save-session", (req, res) => {
+
+//     req.session.username = "Altaf";
+
+//     req.session.save((err) => {
+
+//         if (err) {
+
+//             return res.status(500).send("Save failed");
+
+//         }
+
+//         res.send("Session saved");
+
+//     });
+
+// });
+
+// Useful when you need to ensure the session is saved before performing another operation or redirect.
+
+// Avoid unnecessary manual saves everywhere.
+
+// 28. REGENERATE SESSION ID
+
+// Session ID should be regenerated after login.
+
+// WHY?
+
+// To reduce the risk of SESSION FIXATION.
+
+// Session fixation:
+// An attacker tries to make a victim use a session ID already known to the attacker.
+
+// Regenerating the ID after authentication helps prevent this.
+
+// METHOD:
+
+// req.session.regenerate(callback);
+
+// EXAMPLE:
+
+// app.post("/login", (req, res) => {
+
+//     // 1. Verify username/password first.
+
+//     // 2. Regenerate the session ID.
+
+//     req.session.regenerate((err) => {
+
+//         if (err) {
+
+//             return res.status(500).send("Login failed");
+
+//         }
+
+//         // 3. Store authenticated user information.
+
+//         req.session.user = {
+
+//             id: 101,
+
+//             name: "Altaf",
+
+//             role: "user"
+
+//         };
+
+//         // 4. Save before sending the success response.
+
+//         req.session.save((err) => {
+
+//             if (err) {
+
+//                 return res.status(500).send("Session save failed");
+
+//             }
+
+//             res.json({
+//                 message: "Login successful"
+//             });
+
+//         });
+
+//     });
+
+// });
+
+// IMPORTANT:
+// Never store the user's plain-text password in a session.
+
+// 29. SESSION STORE / WHERE IS SESSION DATA STORED?
+
+// By default, express-session uses MemoryStore.
+
+// MemoryStore:
+// Stores sessions in server memory.
+
+// Problems:
+// 1. Sessions disappear when server restarts.
+// 2. Not suitable for production.
+// 3. Does not share sessions between multiple server instances.
+// 4. Can cause memory-related problems.
+
+// PRODUCTION SESSION STORES:
+
+// 1. Redis.
+// 2. MongoDB.
+// 3. SQL-based stores.
+// 4. Other compatible session stores.
+
+// EXAMPLE CONCEPT:
+
+// Browser:
+// connect.sid = random_session_id
+
+// Redis / MongoDB:
+// random_session_id -> {
+//     user: {
+//         id: 101,
+//         name: "Altaf"
+//     },
+//     cookie: {
+//         ...
+//     }
+// }
+
+// The browser stores the identifier.
+// The session store keeps the actual session data.
+
+// IMPORTANT:
+// Do not confuse the session store with your application's normal user database.
+
+// User database:
+// Stores permanent account information.
+
+// Session store:
+// Stores temporary login/session information.
+
+// A session store can be implemented using MongoDB, Redis or another supported storage system.
+
+// 30. MONGODB SESSION STORE CONCEPT
+
+// In a MERN application, you can use MongoDB to persist sessions.
+
+// Install a compatible MongoDB session-store adapter, such as connect-mongo.
+
+// The adapter connects express-session to MongoDB.
+
+// Conceptual setup:
+
+// import MongoStore from "connect-mongo";
+
+// app.use(session({
+
+//     secret: process.env.SESSION_SECRET,
+
+//     resave: false,
+
+//     saveUninitialized: false,
+
+//     store: MongoStore.create({
+
+//         mongoUrl: process.env.MONGO_URL,
+
+//         ttl: 14 * 24 * 60 * 60
+
+//     }),
+
+//     cookie: {
+
+//         maxAge: 14 * 24 * 60 * 60 * 1000,
+
+//         httpOnly: true,
+
+//         secure: process.env.NODE_ENV === "production",
+
+//         sameSite: "lax"
+
+//     }
+
+// }));
+
+// NOTE:
+// ttl is expressed in seconds in this example.
+// cookie.maxAge is expressed in milliseconds.
+
+// Set and verify the store TTL according to the adapter's current documentation and expiration behavior.
+
+// The session store can automatically clean expired records, depending on its configuration.
