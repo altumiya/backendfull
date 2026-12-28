@@ -2261,3 +2261,159 @@ const resetTokenHash = crypto
 //     userId: "USER_ID",
 //     expiresAt: "..."
 // }
+
+// 56. JWT VS SESSION
+
+// SESSION AUTHENTICATION:
+// Server stores authentication state.
+
+// Browser stores session ID.
+
+// Server checks session store.
+
+// Benefits:
+// Easy session invalidation.
+// Easy logout.
+// Straightforward server-side control.
+
+// Drawbacks:
+// Needs session storage.
+// Requires shared session store for multiple server instances.
+
+// JWT AUTHENTICATION:
+
+// Server signs a token containing claims.
+
+// Client holds token.
+
+// Server verifies signature.
+
+// Benefits:
+// Useful across APIs and distributed systems.
+// Claims can be verified without a session lookup.
+
+// Drawbacks:
+// Revocation is more complicated.
+// Stolen tokens remain usable until expiry unless additional checks exist.
+// Token handling and key management require care.
+
+
+// IMPORTANT:
+// JWT is not automatically better than sessions.
+// For traditional web applications, server-side sessions are often simpler and safer.
+// Use JWT when its architecture provides a real benefit.
+
+// 57. EXPRESS-SESSION
+
+// Install:
+
+// npm install express-session
+
+// Example:
+
+// import session from "express-session";
+
+// app.use(session({
+//
+//     name: "appSession",
+//
+//     secret: process.env.SESSION_SECRET,
+//
+//     resave: false,
+//
+//     saveUninitialized: false,
+//
+//     cookie: {
+//
+//         httpOnly: true,
+//
+//         secure: process.env.NODE_ENV === "production",
+//
+//         sameSite: "lax",
+//
+//         maxAge: 1000 * 60 * 60
+//
+//     }
+//
+// }));
+
+// IMPORTANT:
+// Express MemoryStore is not intended for production.
+// Use a suitable persistent session store, such as Redis or a compatible database-backed store.
+
+// 58. JWT STORED IN COOKIE VS LOCAL STORAGE
+
+// OPTION 1: LOCAL STORAGE
+
+// localStorage.setItem("token", accessToken);
+
+// Retrieve:
+
+// const token = localStorage.getItem("token");
+
+// Advantage:
+// Easy to use.
+
+// Disadvantage:
+// JavaScript can read it.
+// XSS can potentially steal it.
+
+// Do not assume localStorage is safe for sensitive credentials.
+
+
+// OPTION 2: SESSION STORAGE
+// sessionStorage.setItem("token", accessToken);
+// Similar to localStorage but scoped to the browser tab session.
+// Still accessible to JavaScript.
+// Still vulnerable to token theft through XSS.
+
+// OPTION 3: HTTPONLY COOKIE
+
+// res.cookie("token", token, {
+//
+//     httpOnly: true,
+//     secure: true,
+//     sameSite: "lax"
+//
+// });
+
+// JavaScript cannot read the cookie.
+// Browser automatically sends it on matching requests.
+
+// Advantage:
+// Better protection against direct token theft through JavaScript.
+
+// Disadvantage:
+// Browser automatically sends cookies,
+// so CSRF protection is important.
+
+
+// RECOMMENDED BROWSER PATTERN:
+
+// Keep short-lived access token in memory.
+// Keep refresh token in Secure, HttpOnly cookie.
+// Refresh access token through a dedicated endpoint.
+
+// Another valid architecture uses HttpOnly cookies for authentication throughout, with appropriate CSRF protection.
+
+// 59. WHAT IS CSRF?
+
+// CSRF = Cross-Site Request Forgery.
+
+// An attacker tricks a logged-in browser into sending an unwanted request to another website.
+
+// Example:
+// User is logged into your application.
+// User visits a malicious website.
+// Malicious website attempts to trigger a money-transfer request.
+// Browser may automatically send authentication cookies.
+
+// Protection:
+// 1. SameSite cookie policy.
+// 2. CSRF tokens.
+// 3. Origin/Referer validation where appropriate.
+// 4. Do not use GET requests for state-changing actions.
+// 5. Configure CORS correctly.
+
+// IMPORTANT:
+// CORS is NOT a replacement for CSRF protection.
