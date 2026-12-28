@@ -321,3 +321,98 @@ console.log(isPasswordCorrect);
 // - Secret keys.
 // - Bank details.
 // - Sensitive personal information.
+
+// 11. JWT SIGNATURE
+
+// Signature protects the token's integrity.
+// It proves that the token was signed using the expected signing key.
+// Simplified concept:
+// Signature = Sign(
+//     encodedHeader + "." + encodedPayload,
+//     SECRET_KEY
+// )
+// If someone changes the payload:
+
+// role: "user"
+// To:
+// role: "admin"
+
+// The original signature will no longer match.
+
+// Verification fails.
+// IMPORTANT:
+// Signature does not hide the payload.
+// Signature does not prevent token theft.
+// Signature does not automatically provide authorization.
+
+// 12. JWT VS BCRYPT
+
+// bcrypt:
+// Used to hash and verify passwords.
+// JWT:
+// Used to carry signed claims between client and server.
+// bcrypt:
+// Password -> Hash -> Store in database.
+// JWT:
+// User authentication -> Create token -> Send to client.
+
+// 13. JWT SECRET KEY
+
+// Server needs a secret/private key to sign tokens.
+// Example .env:
+// JWT_ACCESS_SECRET=YOUR_RANDOM_SECRET
+// JWT_REFRESH_SECRET=ANOTHER_RANDOM_SECRET
+
+// Generate a strong random secret:
+// node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+
+// IMPORTANT:
+// 1. Never expose JWT secrets to React/frontend.
+// 2. Never upload .env to GitHub.
+// 3. Use strong randomly generated keys.
+// 4. Use different keys for different token purposes.
+// 5. Rotate compromised keys.
+// 6. Never hardcode secrets in source code.
+
+// Add .env to .gitignore.
+
+// 14. JWT INSTALLATION AND IMPORT
+
+// npm install jsonwebtoken
+
+import jwt from "jsonwebtoken";
+
+// 15. GENERATING A JWT
+
+// jwt.sign() creates and signs a token.
+
+// General structure:
+// jwt.sign(payload, secret, options)
+
+const token = jwt.sign(
+    {
+        role: "user",
+        tokenUse: "access"
+    },
+
+    process.env.JWT_ACCESS_SECRET,
+
+    {
+        algorithm: "HS256",
+        expiresIn: "10m",
+        issuer: "my-api",
+        audience: "my-web-app",
+        subject: "USER_ID_123"
+    }
+);
+
+// Output:
+// A long JWT string.
+
+// subject (sub) identifies the user.
+
+// expiresIn determines token lifetime.
+// 10m = 10 minutes.
+// 1h  = 1 hour.
+// 1d  = 1 day.
+// JWT expiration is represented using NumericDate timestamps.
