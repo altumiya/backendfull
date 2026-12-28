@@ -405,3 +405,263 @@
 // Use the same relevant Path and Domain settings used when creating the original cookie.
 
 // Do not set a new Max-Age or Expires when clearing it.
+
+// 11. CHECK WHETHER THE COOKIE IS ACTUALLY STORED
+
+// METHOD 1: BROWSER DEVTOOLS
+
+// 1. Open your website.
+// 2. Press F12.
+// 3. Open Application (Chrome).
+// 4. Open Storage.
+// 5. Select Cookies.
+// 6. Select your website/domain.
+// 7. Check cookie name, value, expiry and properties.
+
+// METHOD 2: NETWORK TAB
+
+// 1. Open DevTools.
+// 2. Open Network.
+// 3. Make a request.
+// 4. Select the request.
+// 5. Check Response Headers for Set-Cookie.
+// 6. Check subsequent Request Headers for Cookie.
+
+// METHOD 3: EXPRESS
+
+// app.get("/debug-cookie", (req, res) => {
+
+//     console.log(req.cookies);
+
+//     res.send("Check the server console");
+
+// });
+
+// IMPORTANT:
+// HttpOnly cookies will not appear in document.cookie.
+// They should still appear in browser DevTools.
+// Never log real authentication cookies in production.
+
+// A Set-Cookie response header does not guarantee that the browser accepted or retained the cookie.
+// Check DevTools and browser cookie-blocking warnings.
+
+// 12. DISPLAY COOKIE DATA ON THE UI
+
+// CASE 1: NORMAL COOKIE (NOT HttpOnly)
+
+// Browser JavaScript can read it.
+
+// const username = document.cookie;
+
+// document.getElementById("username").innerText = username;
+
+// Better approach: Extract a particular cookie first.
+
+// CASE 2: HttpOnly COOKIE
+
+// JavaScript CANNOT read it using document.cookie.
+
+// This is intentional for security.
+
+// How do we display the logged-in user's name then?
+
+// Ask the server to return safe user information.
+
+// FRONTEND:
+
+// fetch("http://localhost:4000/api/me", {
+//     credentials: "include"
+// })
+// .then(response => response.json())
+// .then(data => {
+
+//     document.getElementById("username").innerText =
+//         data.user.name;
+
+// });
+
+// BACKEND:
+
+// app.get("/api/me", (req, res) => {
+
+//     res.json({
+//         user: {
+//             name: "Altaf",
+//             email: "altaf@example.com"
+//         }
+//     });
+
+// });
+
+// In a real application, return the authenticated user's actual information from the session or database.
+
+// NEVER send passwords, session secrets or private tokens just to display the user's name.
+
+
+// 13. WHAT ARE SESSIONS?
+
+// A session stores information about a user's interaction with a website across multiple HTTP requests.
+
+// Sessions are commonly used for:
+
+// 1. User login.
+// 2. Authentication.
+// 3. Shopping carts.
+// 4. User-specific information.
+// 5. Temporary application data.
+// 6. Multi-step forms.
+
+// A traditional server-side session works like this:
+
+// CLIENT (BROWSER):
+// Stores a SESSION ID in a cookie.
+
+// SERVER:
+// Stores the actual SESSION DATA in a session store.
+
+// DATABASE / REDIS / SESSION STORE:
+// Can persist session data.
+
+// IMPORTANT:
+// A session ID identifies a particular session.
+// The actual session data is usually stored on the server.
+
+// Example:
+
+// Browser cookie:
+// connect.sid = abc123xyz
+
+// Server-side session data:
+// {
+//     userId: "101",
+//     username: "Altaf",
+//     role: "admin"
+// }
+
+// The browser sends the session ID.
+// The server uses that ID to look up session information.
+
+// The session ID should be unpredictable and protected.
+
+// 14. HOW SESSIONS WORK INTERNALLY
+
+// STEP 1:
+// User opens the website.
+
+// STEP 2:
+// User sends login credentials to the server.
+
+// STEP 3:
+// Server verifies the credentials.
+
+// STEP 4:
+// Server creates a session.
+
+// STEP 5:
+// Server stores the session data in its session store.
+
+// STEP 6:
+// Server sends a session ID cookie to the browser.
+
+// STEP 7:
+// Browser stores that cookie.
+
+// STEP 8:
+// Browser sends the session ID with future requests.
+
+// STEP 9:
+// Express-session identifies the session.
+
+// STEP 10:
+// Server loads the corresponding session data.
+
+// STEP 11:
+// Server identifies the logged-in user.
+
+// FLOW:
+
+// Browser -> Session ID -> Server
+// Server -> Session Store -> Session Data
+// Session Data -> Server -> Response -> Browser
+
+// IMPORTANT:
+// The browser normally does not receive the actual server-side session object.
+
+// 15. INSTALL AND SET UP EXPRESS SESSION
+
+// INSTALL:
+
+// npm install express express-session
+
+// For a complete example, we will also use cookie-parser to demonstrate ordinary cookies.
+
+// npm install cookie-parser dotenv
+
+// IMPORT:
+
+// import express from "express";
+// import session from "express-session";
+// import cookieParser from "cookie-parser";
+// import dotenv from "dotenv";
+
+// dotenv.config();
+
+// CREATE APP:
+
+// const app = express();
+
+// app.use(express.json());
+
+// app.use(cookieParser());
+
+// SET SESSION SECRET IN .env:
+
+// SESSION_SECRET=use_a_long_random_secret_here
+
+// Session secret is used to sign the session ID cookie.
+
+// It should be:
+// 1. Long and unpredictable.
+// 2. Kept private.
+// 3. Stored in environment variables.
+// 4. Never committed to GitHub.
+
+// USE SESSION MIDDLEWARE:
+
+// app.use(session({
+
+//     name: "connect.sid",
+
+//     secret: process.env.SESSION_SECRET,
+
+//     resave: false,
+
+//     saveUninitialized: false,
+
+//     cookie: {
+
+//         maxAge: 30 * 60 * 1000,
+
+//         httpOnly: true,
+
+//         secure: false, // Development only
+
+//         sameSite: "lax",
+
+//         path: "/"
+
+//     }
+
+// }));
+
+// IMPORTANT:
+// app.use(session(...)) must run before routes that use req.session.
+
+// The session middleware makes req.session available.
+
+// In production:
+// 1. Use HTTPS.
+// 2. Set secure: true.
+// 3. Configure trust proxy correctly when using a proxy.
+// 4. Use a persistent session store.
+// 5. Do not use the default MemoryStore.
