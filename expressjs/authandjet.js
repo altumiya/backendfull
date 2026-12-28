@@ -416,3 +416,150 @@ const token = jwt.sign(
 // 1h  = 1 hour.
 // 1d  = 1 day.
 // JWT expiration is represented using NumericDate timestamps.
+
+// 16. VERIFYING A JWT
+
+// jwt.verify() checks:
+// 1. Signature.
+// 2. Expiration.
+// 3. Not-before time, if present.
+// 4. Issuer, if configured.
+// 5. Audience, if configured.
+// 6. Allowed signing algorithm.
+
+const decoded = jwt.verify(
+    token,
+
+    process.env.JWT_ACCESS_SECRET,
+
+    {
+        algorithms: ["HS256"],
+        issuer: "my-api",
+        audience: "my-web-app"
+    }
+);
+
+console.log(decoded);
+
+// IMPORTANT:
+
+// jwt.decode(token)
+// Only decodes the token.
+// It does NOT verify authenticity.
+
+// jwt.verify(token, secret)
+// Verifies the token's signature and validity.
+
+// Never authenticate users using jwt.decode() alone.
+
+// 17. JWT SIGNING ALGORITHMS
+
+// HS256:
+// Uses one shared secret for signing and verification.
+
+// Server signs -> Same secret verifies.
+// Good for many single-backend applications.
+
+// RS256:
+// Uses private and public keys.
+
+// Private key signs the token.
+// Public key verifies the token.
+
+// Useful when multiple services need to verify tokens without having access to the private signing key.
+
+// IMPORTANT:
+// Explicitly allow expected algorithms during verification.
+// Do not blindly trust the algorithm specified by an incoming token.
+// Do not accept unsigned tokens.
+
+// 18. ACCESS TOKEN VS REFRESH TOKEN
+
+// These are two different credentials.
+
+// ACCESS TOKEN:
+// Used to access protected APIs.
+// Normally short-lived.
+// Example: 10 minutes.
+// REFRESH TOKEN:
+// Used to obtain a new access token.
+// Normally longer-lived.
+// Example: 7 days.
+// Actual expiry should be determined by security requirements.
+
+// WHY USE TWO TOKENS?
+// Suppose access token expires after 10 minutes.
+// User is still using the application.
+// Without refresh tokens: User must log in again.
+
+// With refresh tokens:
+// Client sends refresh token to refresh endpoint. Server validates it.
+// Server issues a new access token.
+// User can continue without entering the password again.
+
+// IMPORTANT:
+// Access token = Access protected resources.
+// Refresh token = Obtain a new access token.
+// Never use a refresh token as an access token.
+
+// 19. COMPLETE ACCESS + REFRESH TOKEN FLOW
+
+// STEP 1:
+// User enters email and password.
+// STEP 2:
+// Server finds the user in MongoDB.
+// STEP 3:
+// Server compares entered password with bcrypt hash.
+// STEP 4:
+// If password is incorrect: Return 401 Unauthorized.
+// STEP 5:
+// If password is correct: Generate short-lived access token.
+// STEP 6:
+// Generate a long-lived refresh token.
+// STEP 7:
+// Store a HASH of the refresh token in the database.
+// STEP 8:
+// Send access token in the login response.
+// STEP 9:
+// Send refresh token using a secure HttpOnly cookie.
+// STEP 10:
+// Client uses access token for protected APIs.
+// STEP 11:
+// Access token expires.
+// STEP 12:
+// Client calls refresh API.
+// Browser automatically sends refresh cookie.
+// STEP 13:
+// Server validates and rotates refresh token.
+// STEP 14:
+// Server issues a new access token and refresh token.
+// STEP 15:
+// Client continues using the application.
+
+// 20. PROJECT STRUCTURE
+
+// server/
+// |
+// |-- config/
+// |     |-- db.js
+// |
+// |-- models/
+// |     |-- UserModel.js
+// |     |-- SessionModel.js
+// |
+// |-- controllers/
+// |     |-- authController.js
+// |
+// |-- middleware/
+// |     |-- authMiddleware.js
+// |     |-- errorMiddleware.js
+// |
+// |-- routes/
+// |     |-- authRoutes.js
+// |
+// |-- utils/
+// |     |-- tokenUtils.js
+// |
+// |-- server.js
+// |
+// |-- .env
