@@ -2711,3 +2711,139 @@ app.use("/api", limiter);
 // API keys are not a replacement for user authentication.
 // Do not expose secret API keys in frontend JavaScript.
 // Store API keys securely and rotate them when necessary.
+
+// 71. WHAT IS OAUTH 2.0?
+
+// OAuth 2.0 = Authorization framework.
+
+// It allows an application to obtain limited access to another service on behalf of a user.
+
+// Example:
+// Login using Google.
+// OAuth 2.0 primarily deals with delegated authorization.
+// OpenID Connect (OIDC) adds an identity layer and is commonly used for user authentication.
+
+// Typical flow:
+// 1. User clicks Continue with Google.
+// 2. Application redirects user to Google.
+// 3. User authenticates and grants permission.
+// 4. Google redirects to registered callback URL.
+// 5. Backend exchanges authorization code.
+// 6. Backend validates the identity response.
+// 7. Application creates its own login session.
+
+// For modern browser/mobile login flows, Authorization Code with PKCE is commonly recommended.
+// Never trust an arbitrary user-supplied Google profile.
+// Verify the identity response, issuer, audience and relevant claims.
+
+// 72. WHAT IS JWT AND OAUTH DIFFERENCE?
+
+// JWT:
+// A token format.
+
+// OAuth 2.0:
+// An authorization framework.
+
+// OpenID Connect:
+// Authentication/identity layer built on OAuth 2.0.
+// OAuth access tokens may be JWTs or opaque tokens.
+// JWT can be used without OAuth.
+
+// 73. WHAT IS PASSWORD RESET TOKEN VS JWT?
+
+// Password reset token:
+// Used only for resetting a password.
+// Should be random, short-lived and single-use.
+
+// JWT:
+// Can carry signed claims and expiration information.
+
+// IMPORTANT:
+// Not every temporary token needs to be a JWT.
+// For password reset and email verification,
+// random opaque tokens stored as hashes are often simpler.
+
+// 74. COMMON AUTHENTICATION ATTACKS
+
+// 1. BRUTE FORCE:
+// Attacker repeatedly tries passwords.
+
+// Protection:
+// Rate limiting, strong passwords, MFA, monitoring.
+
+// 2. CREDENTIAL STUFFING:
+// Attacker uses leaked username-password combinations.
+
+// Protection:
+// MFA, breached-password checks, throttling, monitoring.
+
+// 3. PASSWORD DATABASE LEAK:
+// Attacker obtains password hashes.
+
+// Protection:
+// Argon2id/bcrypt, unique salt, secure configuration.
+
+// 4. JWT THEFT:
+// Attacker obtains a valid token.
+
+// Protection:
+// HTTPS, secure token storage, short access-token lifetime, refresh-token rotation and revocation.
+
+// 5. JWT TAMPERING:
+// Attacker changes token claims.
+
+// Protection:
+// Always use jwt.verify() with fixed allowed algorithms.
+
+// 6. TOKEN REPLAY:
+// Attacker reuses a stolen token.
+
+// Protection:
+// Short lifetimes, refresh rotation, session revocation, and stronger sender-constrained token mechanisms where appropriate.
+
+// 7. CSRF:
+// Attacker tricks a browser into sending unwanted authenticated requests.
+
+// Protection:
+// SameSite cookies, CSRF tokens and origin checks.
+
+// 8. XSS:
+// Attacker executes injected JavaScript.
+
+// Protection:
+// Output escaping, safe rendering, sanitization and CSP.
+
+// 9. SESSION HIJACKING:
+// Attacker obtains another user's session credential.
+
+// Protection:
+// HTTPS, secure cookies, session rotation and revocation.
+
+// 10. ACCOUNT ENUMERATION:
+// Attacker discovers which emails are registered.
+
+// Protection:
+// Generic login and password-reset responses.
+
+// 75. IMPORTANT JWT SECURITY RULES
+
+// 1. Never use weak secrets.
+// 2. Never expose secrets in frontend code.
+// 3. Never put passwords in JWT payload.
+// 4. Never trust jwt.decode() for authentication.
+// 5. Always use jwt.verify().
+// 6. Explicitly allow expected algorithms.
+// 7. Validate expiration.
+// 8. Validate issuer and audience where applicable.
+// 9. Separate access and refresh token purposes.
+// 10. Keep access tokens short-lived.
+// 11. Implement refresh-token rotation if using refresh tokens.
+// 12. Implement logout/revocation strategy.
+// 13. Never send tokens in URL query strings.
+// 14. Never log raw authentication tokens.
+// 15. Protect tokens with HTTPS.
+// 16. Plan signing-key rotation.
+// 17. Do not trust user roles sent by frontend.
+// 18. Do not put sensitive personal data in JWT payload.
+// 19. Reject tokens from unexpected issuers or audiences.
+// 20. Validate token type and expected claims.
