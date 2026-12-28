@@ -156,3 +156,168 @@
 // IMPORTANT:
 // bcrypt automatically generates and stores the salt information inside the resulting hash.
 // You do not need to manually save a separate salt field.
+
+// 6. INSTALL REQUIRED PACKAGES
+
+// npm install express mongoose bcrypt jsonwebtoken
+// npm install dotenv cookie-parser cors helmet express-rate-limit
+
+// Optional:
+// npm install argon2
+// npm install zod
+
+// bcrypt:
+// Password hashing.
+
+// jsonwebtoken:
+// Creating and verifying JWTs.
+
+// mongoose:
+// MongoDB object modeling.
+
+// cookie-parser:
+// Reading cookies from incoming requests.
+
+// dotenv:
+
+// helmet:
+// Adds security-related HTTP headers.
+
+// express-rate-limit:
+// Limits repeated requests.
+
+// cors:
+// Controls cross-origin browser requests.
+
+// zod:
+// Validates request data.
+
+// 7. BCRYPT IMPLEMENTATION
+
+// Import bcrypt:
+
+import bcrypt from "bcrypt";
+
+// HASH A PASSWORD:
+
+const password = "hello123";
+
+// 12 = example cost factor.
+// Higher cost = more computational work.
+// Higher cost also means slower password verification.
+// Benchmark the cost on your production hardware.
+
+const hashedPassword = await bcrypt.hash(password, 12);
+
+console.log(hashedPassword);
+
+// COMPARE PASSWORD:
+
+const enteredPassword = "hello123";
+
+const isPasswordCorrect = await bcrypt.compare(
+    enteredPassword,
+    hashedPassword
+);
+
+console.log(isPasswordCorrect);
+
+// Output: true
+
+// Wrong password:
+
+// const result = await bcrypt.compare("wrong123", hashedPassword);
+
+// Output: false.
+
+
+// IMPORTANT BCRYPT METHODS:
+
+// bcrypt.hash(password, 12)
+// Creates a password hash.
+
+// bcrypt.compare(password, hashedPassword)
+// Checks whether the password matches.
+
+// bcrypt.genSalt(12)
+// Generates a salt manually.
+
+// bcrypt.hashSync()
+// Synchronous version. Avoid for server request handling because it blocks the Node.js event loop.
+
+
+// IMPORTANT:
+// bcrypt has a 72-byte password input limit. This is a byte limit, not necessarily 72 characters.
+
+// For new applications, Argon2id is generally preferred.
+// bcrypt remains useful for existing applications and compatible systems. Never silently truncate passwords.
+
+// 8. WHAT IS JWT?
+
+// JWT = JSON WEB TOKEN.
+// JWT is a compact token containing information called claims.
+// It is commonly used to authenticate API requests.
+
+// Example:
+// User logs in successfully.
+// Server creates a JWT.
+// Client receives the JWT.
+// Client sends it with future protected API requests.
+// Server verifies the JWT.
+// Server decides whether the request is authenticated.
+
+// JWT EXAMPLE:
+// eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9
+// eyJzdWIiOiIxMjMiLCJleHAiOjE4MDAwMDAwMDB9
+// signature
+
+// A STANDARD SIGNED JWT HAS THREE PARTS:
+// 1. HEADER
+// 2. PAYLOAD
+// 3. SIGNATURE
+
+// 9. JWT HEADER
+
+// Header contains token information.
+// Example:
+// {
+//     "alg": "HS256",
+//     "typ": "JWT"
+// }
+// alg = Algorithm used for signing.
+// typ = Token type.
+
+// 10. JWT PAYLOAD
+
+// Payload contains claims (information about the token/user).
+// Example:
+// {
+//     "sub": "USER_ID_123",
+//     "role": "admin",
+//     "iat": 1800000000,
+//     "exp": 1800000600
+// }
+// Common JWT claims:
+// sub = Subject, usually the user ID.
+// iss = Issuer, who created the token.
+// aud = Audience, intended recipient.
+// iat = Issued at.
+// exp = Expiration time.
+// nbf = Not valid before.
+// jti = Unique token ID.
+
+// You can also include custom claims:
+// {
+//     "role": "admin",
+//     "permissions": ["read", "write"]
+// }
+// IMPORTANT:
+// JWT payload is normally Base64URL encoded, NOT encrypted.
+// Anyone possessing the token can generally decode and read its payload.
+// Never store:
+// - Passwords.
+// - Password hashes.
+// - OTPs.
+// - Secret keys.
+// - Bank details.
+// - Sensitive personal information.
