@@ -2847,3 +2847,423 @@ app.use("/api", limiter);
 // 18. Do not put sensitive personal data in JWT payload.
 // 19. Reject tokens from unexpected issuers or audiences.
 // 20. Validate token type and expected claims.
+
+// 76. IMPORTANT PASSWORD SECURITY RULES
+
+// 1. Never store plain-text passwords.
+// 2. Use Argon2id for new systems where practical.
+// 3. bcrypt is an established alternative.
+// 4. Use a unique salt for every password.
+// 5. Use asynchronous hashing methods.
+// 6. Benchmark work factors.
+// 7. Enforce sensible password length limits.
+// 8. Never log passwords.
+// 9. Use secure password reset tokens.
+// 10. Revoke sessions after password reset.
+// 11. Encourage MFA.
+// 12. Check passwords against known compromised-password lists where appropriate.
+
+// 77. PRODUCTION AUTHENTICATION CHECKLIST
+
+// BACKEND:
+// [ ] Password hashing.
+// [ ] Email validation.
+// [ ] Password validation.
+// [ ] Duplicate-email database constraint.
+// [ ] Registration API.
+// [ ] Login API.
+// [ ] JWT access-token generation.
+// [ ] JWT verification.
+// [ ] Refresh-token management.
+// [ ] Refresh-token rotation.
+// [ ] Refresh-session storage.
+// [ ] Logout and revocation.
+// [ ] Authentication middleware.
+// [ ] Authorization middleware.
+// [ ] Ownership checks.
+// [ ] Password change.
+// [ ] Forgot password.
+// [ ] Email verification.
+// [ ] Rate limiting.
+// [ ] Centralized error handling.
+// [ ] HTTPS.
+// [ ] Secure cookie configuration.
+// [ ] CSRF protection where required.
+// [ ] CORS configuration.
+// [ ] Secure environment variables.
+// [ ] Security logging and monitoring.
+// [ ] MFA for sensitive applications.
+
+// FRONTEND:
+// [ ] Registration form.
+// [ ] Login form.
+// [ ] Access token management.
+// [ ] Refresh-token request.
+// [ ] Axios/fetch authorization handling.
+// [ ] Authentication state.
+// [ ] Protected pages.
+// [ ] Logout.
+// [ ] Handle 401 responses.
+// [ ] Prevent repeated refresh requests.
+// [ ] Redirect after session expiration.
+
+// 78. COMPLETE AUTHENTICATION FLOW - FINAL REVISION
+// REGISTRATION:
+//
+// User submits name, email, password.
+//
+//        |
+//        v
+//
+// Express receives request.
+//
+//        |
+//        v
+//
+// Validate user input.
+//
+//        |
+//        v
+//
+// Check duplicate email.
+//
+//        |
+//        v
+//
+// bcrypt.hash(password, 12).
+//
+//        |
+//        v
+//
+// Save user + passwordHash in MongoDB.
+//
+//        |
+//        v
+//
+// Send registration response.
+//
+
+// LOGIN:
+// User submits email + password.
+//
+//        |
+//        v
+//
+// Find user in MongoDB.
+//
+//        |
+//        v
+//
+// bcrypt.compare(enteredPassword, passwordHash).
+//
+//        |
+//        v
+//
+// Password correct?
+//
+//        |
+//        +------ NO ------> Return 401.
+//
+//        |
+//       YES
+//        |
+//        v
+//
+// Check whether account is active.
+//
+//        |
+//        v
+//
+// Generate JWT access token.
+//
+//        |
+//        v
+//
+// Generate random refresh token.
+//
+//        |
+//        v
+//
+// Hash refresh token.
+//
+//        |
+//        v
+//
+// Store refresh-token hash in MongoDB.
+//
+//        |
+//        v
+//
+// Send access token in response.
+//
+//        |
+//        v
+//
+// Store refresh token in HttpOnly cookie.
+
+// PROTECTED API:
+//
+// Client sends API request.
+//
+//        |
+//        v
+//
+// Authorization: Bearer ACCESS_TOKEN.
+//
+//        |
+//        v
+//
+// Authentication middleware.
+//
+//        |
+//        v
+//
+// Extract JWT.
+//
+//        |
+//        v
+//
+// jwt.verify(token, secret, options).
+//
+//        |
+//        v
+//
+// Check token type, user and token version.
+//
+//        |
+//        v
+//
+// Attach verified user to req.user.
+//
+//        |
+//        v
+//
+// Authorization middleware.
+//
+//        |
+//        v
+//
+// Check role / permission / ownership.
+//
+//        |
+//        v
+//
+// Allow or reject request.
+//
+//        |
+//        v
+//
+// Controller executes if authorized.
+
+// ACCESS TOKEN EXPIRATION:
+//
+// Access token expires.
+//
+//        |
+//        v
+//
+// Frontend calls refresh endpoint.
+//
+//        |
+//        v
+//
+// Browser sends refresh cookie.
+//
+//        |
+//        v
+//
+// Backend hashes and checks refresh token.
+//
+//        |
+//        v
+//
+// Check expiration and revocation.
+//
+//        |
+//        v
+//
+// Rotate refresh token.
+//
+//        |
+//        v
+//
+// Issue new access token.
+//
+//        |
+//        v
+//
+// Client continues working.
+
+// LOGOUT:
+//
+// User clicks logout.
+//
+//        |
+//        v
+//
+// Backend revokes refresh session.
+//
+//        |
+//        v
+//
+// Backend clears refresh cookie.
+//
+//        |
+//        v
+//
+// Frontend removes access token from memory.
+//
+//        |
+//        v
+//
+// User is logged out.
+
+// 79. MOST IMPORTANT INTERVIEW QUESTIONS
+
+// Q1. What is authentication?
+// Verifying the identity of a user.
+
+// Q2. What is authorization?
+// Checking what an authenticated user is allowed to access.
+
+// Q3. What is bcrypt?
+// A slow password-hashing algorithm used to securely store passwords.
+
+// Q4. Why bcrypt instead of encryption?
+// Passwords usually need verification, not recovery.
+// Hashing is designed for one-way password verification.
+
+// Q5. What is salt?
+// Random data included in password hashing to prevent identical passwords from having identical hashes.
+
+// Q6. What is JWT?
+// A compact token format that can carry signed claims.
+
+// Q7. What are the three parts of JWT?
+// Header, payload and signature.
+
+// Q8. Is JWT encrypted?
+// A normal signed JWT is not encrypted.
+// Its payload is Base64URL encoded and readable.
+
+// Q9. What is an access token?
+// A short-lived credential used to access protected APIs.
+
+// Q10. What is a refresh token?
+// A credential used to obtain a new access token.
+
+// Q11. Why use access and refresh tokens?
+// To keep API access tokens short-lived without forcing users to log in repeatedly.
+
+// Q12. What does jwt.sign() do?
+// Creates a signed JWT.
+
+// Q13. What does jwt.verify() do?
+// Verifies token signature and validity.
+
+// Q14. What does jwt.decode() do?
+// Decodes a token without verifying its authenticity.
+
+// Q15. What is middleware?
+// A function that runs during request processing, before the final route handler when configured that way.
+
+// Q16. What is protected routing?
+// Requiring authentication before allowing a route to execute.
+
+// Q17. What is RBAC?
+// Role-Based Access Control.
+
+// Q18. Difference between 401 and 403?
+// 401 = Authentication is missing or invalid.
+// 403 = User is authenticated but lacks permission.
+
+// Q19. What is token expiration?
+// Time after which a token is no longer accepted.
+
+// Q20. What is token revocation?
+// Making an issued token invalid before its natural expiry.
+
+// Q21. What is refresh-token rotation?
+// Replacing a refresh token every time it is used.
+
+// Q22. What is HttpOnly?
+// Cookie option that prevents JavaScript from reading that cookie.
+
+// Q23. What is CSRF?
+// An attack that tricks a browser into making an unwanted authenticated request.
+
+// Q24. What is XSS?
+// An attack involving injected malicious JavaScript.
+
+// Q25. What is CORS?
+// A browser mechanism controlling cross-origin resource access.
+
+// Q26. What is session authentication?
+// Server stores session state and the browser holds a session ID.
+
+// Q27. Can JWT be logged out?
+// Yes, but immediate invalidation needs revocation, token-version checking or another server-side mechanism.
+
+// Q28. Can we store password in JWT?
+// No. Never put passwords or other secrets in JWT payload.
+
+// Q29. Can frontend decide whether a user is admin?
+// Frontend can hide or show UI, but the backend must enforce permissions.
+
+// Q30. Is JWT compulsory for authentication?
+// No. Traditional server-side sessions are also a valid approach.
+
+// 80. FINAL CONCEPT MAP
+
+// NODE.JS + EXPRESS AUTHENTICATION:
+//
+// 1. User
+//    |
+// 2. Registration
+//    |
+// 3. Input validation
+//    |
+// 4. bcrypt / Argon2id
+//    |
+// 5. MongoDB User Model
+//    |
+// 6. Login
+//    |
+// 7. Password comparison
+//    |
+// 8. Access token generation
+//    |
+// 9. Refresh token generation
+//    |
+// 10. Refresh session storage
+//    |
+// 11. Cookie management
+//    |
+// 12. Authentication middleware
+//    |
+// 13. JWT verification
+//    |
+// 14. req.user
+//    |
+// 15. Authorization middleware
+//    |
+// 16. Role / Permission / Ownership
+//    |
+// 17. Protected controller
+//    |
+// 18. Refresh / Logout / Revocation
+//
+// RELATED SECURITY:
+//
+// - HTTPS
+// - CORS
+// - CSRF
+// - XSS
+// - Rate limiting
+// - Helmet
+// - MFA
+// - Email verification
+// - Password reset
+// - Token rotation
+// - Session management
+// - Secret management
