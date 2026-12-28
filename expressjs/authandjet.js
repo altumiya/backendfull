@@ -910,3 +910,352 @@ export const register = async (req, res, next) => {
 // Limit password length appropriately.
 // Use a validation library such as Zod.
 // Consider email verification before enabling sensitive actions.
+
+// 26. WHAT IS LOGIN?
+// Login = Verifying an existing user.
+
+// FLOW:
+// User enters email + password.
+
+// Server:
+// 1. Finds user by email.
+// 2. Retrieves stored password hash.
+// 3. Compares password using bcrypt.compare().
+// 4. Checks account status.
+// 5. Creates access token.
+// 6. Creates refresh token.
+// 7. Stores refresh token HASH.
+// 8. Returns access token.
+// 9. Sets refresh token in HttpOnly cookie.
+
+// 27. COOKIE OPTIONS
+
+// Cookie is a small piece of data stored by a browser.
+
+// Important cookie options:
+
+// httpOnly:
+// JavaScript cannot read the cookie using document.cookie.
+
+// secure:
+// Browser sends cookie only over HTTPS.
+
+// sameSite:
+// Controls when cookies are sent with cross-site requests.
+
+// path:
+// Controls which URL paths receive the cookie.
+
+// maxAge:
+// Cookie lifetime in milliseconds.
+
+// Example:
+
+const cookieOptions = {
+
+    httpOnly: true,
+
+    secure: process.env.NODE_ENV === "production",
+
+    sameSite: "lax",
+
+    path: "/api/auth",
+
+    maxAge: 7 * 24 * 60 * 60 * 1000
+
+};
+
+
+// IMPORTANT:
+
+// For genuinely cross-site frontend/backend deployments, SameSite may need to be "none" with Secure enabled.
+// Cross-site cookie authentication also needs CSRF protection. Configure CORS with an explicit trusted frontend origin.
+// HttpOnly prevents JavaScript from reading the cookie.
+// It does not prevent injected JavaScript from making authenticated requests on the user's behalf.
+
+// 28. LOGIN CONTROLLER
+
+// controllers/authController.js
+
+import crypto from "crypto";
+import bcrypt from "bcrypt";
+
+import User from "../models/UserModel.js";
+import Session from "../models/SessionModel.js";
+
+import {
+    createAccessToken,
+    createRefreshToken,
+    hashRefreshToken
+} from "../utils/tokenUtils.js";
+
+export const login = async (req, res, next) => {
+
+    try {
+
+        const { email, password } = req.body;
+
+
+        // 1. VALIDATE INPUT.
+
+        if (!email || !password) {
+
+            return res.status(400).json({
+                message: "Email and password are required"
+            });
+
+        }
+
+
+        // 2. FIND USER.
+
+        const user = await User.findOne({
+
+            email: email.trim().toLowerCase()
+
+        }).select("+passwordHash");
+
+
+        // 3. CHECK PASSWORD.
+
+        if (!user) {
+
+            return res.status(401).json({
+                message: "Invalid email or password"
+            });
+
+        }
+
+
+        const isPasswordCorrect = await bcrypt.compare(
+            password,
+            user.passwordHash
+        );
+
+
+        if (!isPasswordCorrect) {
+
+            return res.status(401).json({
+                message: "Invalid email or password"
+            });
+
+        }
+
+
+        // 4. CHECK ACCOUNT STATUS.
+
+        if (!user.isActive) {
+
+            return res.status(403).json({
+                message: "Account is disabled"
+            });
+
+        }
+
+
+        // 5. CREATE ACCESS TOKEN.
+
+        const accessToken = createAccessToken(user);
+
+
+        // 6. CREATE REFRESH TOKEN.
+
+        const refreshToken = createRefreshToken();
+
+
+        // 7. SAVE REFRESH TOKEN HASH.
+
+        await Session.create({
+
+            userId: user._id,
+
+            refreshTokenHash: hashRefreshToken(refreshToken),
+
+            familyId: crypto.randomUUID(),
+
+            expiresAt: new Date(
+                Date.now() + 7 * 24 * 60 * 60 * 1000
+            )
+
+        });
+
+
+        // 8. SET REFRESH TOKEN COOKIE.
+
+        res.cookie(
+            "refreshToken",
+            refreshToken,
+            cookieOptions
+        );
+
+
+        // 9. SEND RESPONSE.
+
+        return res.status(200).json({
+
+            message: "Login successful",
+
+            accessToken,
+
+            user: {
+
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                role: user.role
+
+            }
+
+        });
+
+    }
+
+    catch (error) {
+
+        next(error);
+
+    }
+
+};
+
+
+// IMPORTANT:
+// Actual login implementations should also use rate limiting.
+// Consider account-level throttling and monitoring suspicious attempts. Avoid exposing whether an email account exists.
+
+// 29. WHAT IS AUTHENTICATION MIDDLEWARE?
+
+// Middleware runs before the controller.
+
+// Example:
+// Client -> Request -> Authentication Middleware -> Controller
+
+// Middleware checks whether a request contains a valid access token.
+
+// If valid:
+// Attach authenticated user information to req.
+
+// If invalid:
+// Reject the request.
+
+// 30. AUTHENTICATION MIDDLEWARE
+
+// middleware/authMiddleware.js
+
+import jwt from "jsonwebtoken";
+import User from "../models/UserModel.js";
+
+// COMMON ASYNC ERROR HANDLER:
+// Useful with Express 4.
+// Express 5 also forwards rejected route-handler promises automatically.
+
+const asyncHandler = (fn) => {
+
+    return (req, res, next) => {
+
+        Promise.resolve(fn(req, res, next)).catch(next);
+
+    };
+
+};
+
+export const requireAuth = asyncHandler(async (req, res, next) => {
+
+
+    // 1. GET AUTHORIZATION HEADER.
+
+    const authHeader = req.headers.authorization;
+
+
+    // Expected:
+    // Authorization: Bearer ACCESS_TOKEN
+
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+
+        return res.status(401).json({
+            message: "Authentication required"
+        });
+
+    }
+
+
+    // 2. EXTRACT TOKEN.
+
+    const accessToken = authHeader.split(" ")[1];
+
+
+    // 3. VERIFY TOKEN.
+
+    const decoded = jwt.verify(
+
+        accessToken,
+
+        process.env.JWT_ACCESS_SECRET,
+
+        {
+
+            algorithms: ["HS256"],
+
+            issuer: "my-api",
+
+            audience: "my-web-app"
+
+        }
+
+    );
+
+
+    // 4. CHECK TOKEN PURPOSE.
+
+    if (decoded.tokenUse !== "access") {
+
+        return res.status(401).json({
+            message: "Invalid token type"
+        });
+
+    }
+
+
+    // 5. FIND CURRENT USER.
+
+    const user = await User.findById(decoded.sub).select(
+        "_id name email role isActive tokenVersion"
+    );
+
+
+    if (!user || !user.isActive) {
+
+        return res.status(401).json({
+            message: "User not found or inactive"
+        });
+
+    }
+
+
+    // 6. CHECK TOKEN VERSION.
+
+    if (decoded.ver !== user.tokenVersion) {
+
+        return res.status(401).json({
+            message: "Token is no longer valid"
+        });
+
+    }
+
+
+    // 7. ATTACH USER TO REQUEST.
+
+    req.user = user;
+
+
+    // 8. CONTINUE TO NEXT MIDDLEWARE/CONTROLLER.
+
+    next();
+
+});
+
+// IMPORTANT:
+// jwt.verify() rejects expired, malformed or incorrectly signed tokens.
+// Never trust user details supplied in req.body. Use the verified identity from req.user.
+// This implementation checks the database on every authenticated request.
+// That supports account disabling, role changes and token-version invalidation, at the cost of a database lookup.
