@@ -1899,3 +1899,233 @@ export const logout = async (req, res, next) => {
 
 // This invalidates all tokens carrying the previous version.
 // Alternatively, use a token denylist or session lookup.
+
+// 45. WHAT IS TOKEN REVOCATION?
+
+// Revocation = Making a previously issued token unusable before its natural expiry.
+
+// JWT is normally self-contained.
+
+// Verifying its signature does not tell you whether the user has logged out or an administrator has disabled the account.
+
+// Common methods:
+// 1. Short-lived access tokens.
+// 2. Refresh-session revocation.
+// 3. tokenVersion stored in database.
+// 4. Token denylist using jti.
+// 5. Server-side session records.
+
+// Trade-off:
+// Pure stateless JWT verification is fast, but immediate revocation requires some server-side state.
+
+// 46. WHAT IS JTI?
+
+// jti = JWT ID.
+
+// Unique identifier for a token.
+
+// Example:
+// {
+//     "sub": "USER_ID",
+//     "jti": "UNIQUE_RANDOM_ID"
+// }
+
+// Why use it?
+// The server can record revoked token IDs in a denylist.
+
+// During verification:
+// Check whether jti exists in the denylist.
+
+// If found:
+// Reject token.
+
+// Otherwise:
+// Continue.
+
+// IMPORTANT:
+
+// Denylist records must remain available until the associated JWT would naturally expire.
+
+// 47. WHAT IS TOKEN VERSIONING?
+
+// tokenVersion is a number stored in the user database.
+
+// Example:
+
+// Database:
+// {
+//     _id: "USER_ID",
+//     tokenVersion: 2
+// }
+
+// Token:
+// {
+//     sub: "USER_ID",
+//     ver: 2
+// }
+
+// Server compares:
+// decoded.ver === user.tokenVersion
+
+// If equal:
+// Token version is valid.
+
+// If different:
+// Reject token.
+
+// Increment tokenVersion to invalidate previously issued tokens.
+
+// Useful after:
+// - Password change.
+// - Password reset.
+// - Account compromise.
+// - Logout from all devices.
+// - Administrative security action.
+
+// 48. PASSWORD CHANGE FLOW
+
+// User wants to change password.
+
+// FLOW:
+// 1. Authenticate user.
+// 2. Receive current password and new password.
+// 3. Load existing password hash.
+// 4. Compare current password using bcrypt.
+// 5. Validate new password.
+// 6. Hash new password.
+// 7. Update passwordHash.
+// 8. Increment tokenVersion.
+// 9. Revoke existing refresh sessions.
+// 10. Require login again if desired.
+
+// EXAMPLE:
+
+export const changePassword = async (req, res, next) => {
+
+    try {
+
+        const { currentPassword, newPassword } = req.body;
+
+
+        const user = await User.findById(
+            req.user._id
+        ).select("+passwordHash");
+
+
+        const isCorrect = await bcrypt.compare(
+            currentPassword,
+            user.passwordHash
+        );
+
+
+        if (!isCorrect) {
+
+            return res.status(400).json({
+                message: "Current password is incorrect"
+            });
+
+        }
+
+
+        const newHash = await bcrypt.hash(newPassword, 12);
+
+
+        await User.updateOne(
+
+            { _id: user._id },
+
+            {
+
+                $set: {
+                    passwordHash: newHash
+                },
+
+                $inc: {
+                    tokenVersion: 1
+                }
+
+            }
+
+        );
+
+
+        // Revoke all refresh sessions.
+
+        await Session.updateMany(
+
+            {
+                userId: user._id,
+                revokedAt: null
+            },
+
+            {
+                $set: {
+                    revokedAt: new Date()
+                }
+            }
+
+        );
+
+
+        return res.json({
+
+            message: "Password changed successfully"
+
+        });
+
+    }
+
+    catch (error) {
+
+        next(error);
+
+    }
+
+};
+
+// 49. FORGOT PASSWORD FLOW
+
+// User forgets password.
+// They should not need to know their old password.
+
+// FLOW:
+// 1. User submits registered email.
+// 2. Server generates a random reset token.
+// 3. Server hashes the reset token.
+// 4. Server stores its hash in database.
+// 5. Server gives raw token through a secure email link.
+// 6. User opens reset page.
+// 7. Frontend sends reset token + new password.
+// 8. Server hashes received token.
+// 9. Server finds matching, unexpired reset record.
+// 10. Server updates password hash.
+// 11. Server marks reset token as used.
+// 12. Server revokes existing sessions.
+// 13. User logs in using the new password.
+
+// 50. GENERATING PASSWORD RESET TOKEN
+
+import crypto from "crypto";
+
+const resetToken = crypto.randomBytes(32).toString("hex");
+
+const resetTokenHash = crypto
+    .createHash("sha256")
+    .update(resetToken)
+    .digest("hex");
+
+
+// Store resetTokenHash in the database.
+
+// Send resetToken to the user's verified email.
+
+// Example link:
+
+// https://example.com/reset-password?token=RAW_RESET_TOKEN
+
+// Use HTTPS.
+// Never log the raw reset token.
+// Make it single-use and short-lived.
+// Rate-limit reset requests.
+
+// IMPORTANT: The database stores the hash, not the raw reset token.
