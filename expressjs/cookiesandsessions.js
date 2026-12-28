@@ -1665,3 +1665,210 @@
 // The actual session data remains in the session store.
 
 // A strong authentication system should generally store only an opaque session identifier in the browser.
+
+// 36. CSRF AND COOKIES
+
+// CSRF = Cross-Site Request Forgery.
+
+// An attacker tries to make a logged-in user's browser send an unwanted request to a website.
+
+// Why are cookies involved?
+
+// Because browsers automatically attach matching cookies to requests.
+
+// Example:
+
+// User logs into bank.com.
+// Browser stores the authentication cookie.
+// User visits a malicious website.
+// The malicious website attempts to trigger a request to bank.com.
+
+// The browser might attach the bank cookie automatically.
+
+// PREVENTION:
+
+// 1. Use SameSite cookie settings.
+// 2. Use CSRF tokens where appropriate.
+// 3. Validate Origin/Referer for sensitive operations.
+// 4. Use proper request and authorization checks.
+
+// CORS alone is not a complete CSRF defense.
+
+// 37. CORS AND COOKIES IN REACT + EXPRESS
+
+// Suppose:
+
+// React frontend:
+// http://localhost:5173
+
+// Express backend:
+// http://localhost:4000
+
+// These are different origins because their ports differ.
+
+// To send cookies across these origins:
+
+// BACKEND:
+
+// npm install cors
+
+// import cors from "cors";
+
+// app.use(cors({
+
+//     origin: "http://localhost:5173",
+
+//     credentials: true
+
+// }));
+
+// FRONTEND:
+
+// fetch("http://localhost:4000/api/me", {
+
+//     credentials: "include"
+
+// });
+
+// AXIOS:
+
+// axios.get("http://localhost:4000/api/me", {
+
+//     withCredentials: true
+
+// });
+
+// IMPORTANT BACKEND SETTINGS:
+
+// Access-Control-Allow-Origin:
+// Must specify the permitted origin.
+
+// Access-Control-Allow-Credentials:
+// Must be true.
+
+// Do not use wildcard "*" as the allowed origin with credentialed requests.
+
+// IMPORTANT COOKIE SETTINGS:
+
+// Domain, Path, Secure and SameSite must also allow the browser to send the cookie.
+
+// CORS configuration alone does not override cookie rules.
+
+// Browser JavaScript cannot manually set the Cookie header. The browser manages it automatically.
+
+// 38. WHY COOKIE MAY NOT BE STORED OR SENT
+
+// Common problems:
+
+// 1. Wrong Domain.
+// 2. Wrong Path.
+// 3. Cookie already expired.
+// 4. Secure cookie used over an insecure connection.
+// 5. SameSite restrictions.
+// 6. Missing credentials: "include" in fetch.
+// 7. Missing withCredentials: true in Axios.
+// 8. Incorrect CORS configuration.
+// 9. Browser privacy settings block the cookie.
+// 10. Third-party cookie restrictions.
+// 11. Invalid cookie attributes.
+// 12. Server did not actually send Set-Cookie.
+
+// DEBUGGING:
+
+// Open DevTools -> Network -> Response Headers.
+
+// Check whether Set-Cookie was sent.
+
+// Open DevTools -> Application -> Cookies.
+
+// Check whether the cookie was stored.
+
+// Open a subsequent request.
+
+// Check whether the Cookie request header was sent.
+
+// Check browser warnings explaining why a cookie was rejected or blocked.
+
+// 39. IMPORTANT EXPRESS-SESSION METHODS
+
+// req.session:
+// Access the current session object.
+
+// req.sessionID:
+// Get the current session identifier. Do not expose it unnecessarily.
+
+// req.session.save(callback):
+// Manually save the session.
+
+// req.session.destroy(callback):
+// Destroy the session.
+
+// req.session.regenerate(callback):
+// Generate a new session ID and session.
+
+// req.session.reload(callback):
+// Reload session data from the session store.
+
+// req.session.touch():
+// Update the session's expiration information according to the session-store behavior.
+
+// req.session.cookie:
+// Access cookie-related session settings.
+
+// EXAMPLE:
+
+// console.log(req.session.cookie.maxAge);
+
+// Get remaining cookie lifetime:
+
+// console.log(req.session.cookie.maxAge);
+
+// Note:
+// maxAge is the configured lifetime, not necessarily a live countdown of remaining time.
+
+// 40. SESSION VS JWT AUTHENTICATION
+
+// SESSION AUTHENTICATION:
+
+// Server creates and stores the session.
+// Browser stores the session ID cookie.
+// Server looks up session data on future requests.
+
+// Advantages:
+// 1. Easy server-side logout and invalidation.
+// 2. Server controls session data.
+// 3. Useful for traditional web applications.
+
+// Disadvantages:
+// 1. Requires session storage.
+// 2. Multiple servers need a shared session store.
+// 3. Session infrastructure must be maintained.
+
+// JWT AUTHENTICATION:
+
+// Server creates a signed token.
+// Client sends the token with future requests.
+// Server verifies its signature and claims.
+
+// Advantages:
+// 1. Can avoid a centralized session lookup for
+//    ordinary token verification.
+// 2. Useful for distributed APIs.
+
+// Disadvantages:
+// 1. Revocation is more complicated without additional server-side mechanisms.
+// 2. Token expiry and rotation need careful handling.
+// 3. Token storage and XSS/CSRF risks must be considered.
+
+// IMPORTANT:
+
+// COOKIE = A BROWSER STORAGE / TRANSPORT MECHANISM.
+
+// SESSION = A WAY TO MAINTAIN SERVER-SIDE USER STATE.
+
+// JWT = A TOKEN FORMAT.
+
+// JWT can also be stored inside a cookie.
+// A cookie does not automatically mean session authentication.
+
+// A session cookie does not automatically mean JWT authentication.
