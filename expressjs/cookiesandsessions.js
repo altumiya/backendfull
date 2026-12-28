@@ -665,3 +665,203 @@
 // 3. Configure trust proxy correctly when using a proxy.
 // 4. Use a persistent session store.
 // 5. Do not use the default MemoryStore.
+
+// 16. WHAT DOES EACH SESSION OPTION MEAN?
+
+// 1. secret:
+
+// Signs the session ID cookie.
+// Helps detect tampering with the session ID cookie. It does not encrypt session data.
+
+// 2. name:
+
+// Defines the cookie name. Default is connect.sid.
+
+// 3. resave:
+
+// false:
+// Avoids unnecessarily saving sessions that have not changed, when the session store supports the required touch behavior.
+
+// true:
+// Forces sessions to be saved again even when unchanged.
+
+// Usually false is preferred with a compatible store.
+
+// 4. saveUninitialized:
+
+// false:
+// Does not save a new session that has not been modified.
+
+// true:
+// Saves new sessions even when they are empty.
+
+// false is generally preferable for login applications.
+
+// 5. cookie:
+
+// Controls the browser cookie containing the session ID.
+
+// 6. rolling:
+
+// false:
+// Does not automatically reset the cookie expiry on every response.
+
+// true:
+// Resets the cookie expiry on responses for an active session.
+
+// Example:
+
+// rolling: true
+
+// Combined with a 30-minute maxAge, this can create a sliding browser-cookie expiry.
+
+// 7. store:
+
+// Defines where server-side session data is stored.
+
+// If omitted, express-session uses its default MemoryStore.
+// MemoryStore is for development, NOT production.
+
+// 17. HOW TO SET SESSION DATA
+
+// Session data is accessed using req.session.
+
+// SYNTAX:
+
+// req.session.propertyName = value;
+
+// EXAMPLE:
+
+// app.get("/set-session", (req, res) => {
+
+//     req.session.username = "Altaf";
+
+//     req.session.age = 30;
+
+//     req.session.role = "admin";
+
+//     res.send("Session data stored");
+
+// });
+
+// You can also store an object.
+
+// req.session.user = {
+
+//     id: 101,
+//     name: "Altaf",
+//     role: "admin"
+
+// };
+
+// IMPORTANT:
+// Assigning data to req.session modifies the session.
+
+// express-session normally saves modified sessions when the response ends.
+
+// 18. HOW TO GET / READ SESSION DATA
+
+// Use req.session to access stored session data.
+
+// app.get("/get-session", (req, res) => {
+
+//     const username = req.session.username;
+
+//     console.log(username);
+
+//     res.send(`Username: ${username || "Not found"}`);
+
+// });
+
+// GET SESSION OBJECT:
+
+// app.get("/all-session-data", (req, res) => {
+
+//     console.log(req.session);
+
+//     res.json(req.session);
+
+// });
+
+// IMPORTANT:
+// Do not expose the entire session object to the frontend. It may contain private internal information.
+
+// CHECK WHETHER SESSION DATA EXISTS:
+
+// app.get("/check-session", (req, res) => {
+
+//     if (req.session.user) {
+
+//         res.send("User session exists");
+
+//     } else {
+
+//         res.send("No active login session");
+
+//     }
+
+// });
+
+// 19. UPDATE SESSION DATA
+
+// Updating means changing an existing session property.
+
+// app.get("/update-session", (req, res) => {
+
+//     req.session.username = "NewAltaf";
+
+//     res.send("Session updated");
+
+// });
+
+// You can also update a nested object.
+
+// req.session.user.role = "admin";
+
+// For nested objects, ensure the session is properly marked as modified if your session-store implementation requires it.
+
+// Safer approach:
+
+// req.session.user = {
+//     ...req.session.user,
+//     role: "admin"
+// };
+
+// 20. DELETE / DESTROY A SESSION
+
+// To log out a user, destroy their server-side session.
+
+// req.session.destroy(callback);
+
+// EXAMPLE:
+
+// app.get("/logout", (req, res) => {
+
+//     req.session.destroy((err) => {
+
+//         if (err) {
+
+//             return res.status(500).send("Logout failed");
+
+//         }
+
+//         res.clearCookie("connect.sid", {
+//             path: "/"
+//         });
+
+//         res.send("Logged out successfully");
+
+//     });
+
+// });
+
+// WHAT HAPPENS?
+
+// 1. Server destroys the session data.
+// 2. The browser's session ID cookie is cleared.
+// 3. The old session ID can no longer authenticate the user.
+
+// IMPORTANT:
+// Clearing only the browser cookie is not the same as destroying the server-side session.
+
+// For reliable logout, do both.
