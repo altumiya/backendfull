@@ -1259,3 +1259,139 @@ export const requireAuth = asyncHandler(async (req, res, next) => {
 // Never trust user details supplied in req.body. Use the verified identity from req.user.
 // This implementation checks the database on every authenticated request.
 // That supports account disabling, role changes and token-version invalidation, at the cost of a database lookup.
+
+// 31. HOW req.user WORKS
+
+// When authentication middleware succeeds:
+// req.user = {
+//     _id: "USER_ID",
+//     name: "Altaf",
+//     email: "user@gmail.com",
+//     role: "user"
+// }
+
+// Any controller after the middleware can access:
+// req.user._id
+// req.user.name
+// req.user.email
+// req.user.role
+
+// Example:
+
+export const getProfile = async (req, res) => {
+
+    return res.json({
+
+        message: "Profile fetched",
+
+        user: req.user
+
+    });
+
+};
+
+// IMPORTANT:
+// req.user is server-side request information.
+// It is not automatically available in the frontend.
+// The frontend receives the information through the response.
+
+// 32. WHAT ARE PROTECTED ROUTES?
+
+// Protected route = Route that requires authentication.
+
+// Public routes:
+// POST /api/auth/register
+// POST /api/auth/login
+
+// Protected routes:
+// GET  /api/user/profile
+// PUT  /api/user/profile
+// GET  /api/bookings
+
+// Only authenticated users can access protected routes.
+
+// 33. AUTHENTICATION ROUTES
+
+// routes/authRoutes.js
+
+import express from "express";
+
+import {
+    register,
+    login,
+    refreshAccessToken,
+    logout
+} from "../controllers/authController.js";
+
+import { requireAuth } from "../middleware/authMiddleware.js";
+
+const router = express.Router();
+
+// PUBLIC ROUTES:
+
+router.post("/register", register);
+
+router.post("/login", login);
+
+router.post("/refresh", refreshAccessToken);
+
+// PROTECTED ROUTES:
+
+router.post("/logout", requireAuth, logout);
+
+export default router;
+
+// 34. PROTECTING A ROUTE
+
+// Example user routes:
+
+import express from "express";
+
+import { requireAuth } from "../middleware/authMiddleware.js";
+
+import { getProfile } from "../controllers/userController.js";
+
+const router = express.Router();
+
+// Middleware executes before controller.
+
+router.get("/profile", requireAuth, getProfile);
+
+// FLOW:
+
+// Client calls /profile.
+
+// requireAuth runs.
+
+// Token is extracted.
+
+// Token is verified.
+
+// User is loaded.
+
+// req.user is created.
+
+// getProfile executes.
+
+// Without valid authentication, controller is not reached.
+
+// 35. WHAT IS AUTHORIZATION?
+
+// Authentication:
+// Confirms identity.
+
+// Authorization:
+// Confirms permissions.
+
+// Example:
+
+// User A is authenticated.
+// User A tries accessing /admin/dashboard.
+
+// Server verifies role.
+
+// If role = admin:
+// Allow.
+
+// If role = user:
+// Reject.
