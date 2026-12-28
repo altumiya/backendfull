@@ -563,3 +563,350 @@ console.log(decoded);
 // |-- server.js
 // |
 // |-- .env
+
+// 21. USER MODEL IN MONGODB
+
+// models/UserModel.js
+
+import mongoose from "mongoose";
+
+const userSchema = new mongoose.Schema(
+
+    {
+        name: {
+            type: String,
+            required: true,
+            trim: true
+        },
+
+        email: {
+            type: String,
+            required: true,
+            unique: true,
+            lowercase: true,
+            trim: true
+        },
+
+        passwordHash: {
+            type: String,
+            required: true,
+            select: false
+        },
+
+        role: {
+            type: String,
+            enum: ["user", "admin"],
+            default: "user"
+        },
+
+        isActive: {
+            type: Boolean,
+            default: true
+        },
+
+        isEmailVerified: {
+            type: Boolean,
+            default: false
+        },
+
+        tokenVersion: {
+            type: Number,
+            default: 0
+        }
+    },
+
+    {
+        timestamps: true
+    }
+
+);
+
+const User = mongoose.model("User", userSchema);
+
+export default User;
+
+// EXPLANATION:
+// passwordHash:
+// Stores bcrypt hash, not original password.
+
+// select: false:
+// Prevents Mongoose from returning the password hash by default.
+
+// unique: true:
+// Creates a unique database index.
+
+// IMPORTANT:
+// Unique is a database constraint, not a replacement for validation.
+
+// role:
+// Determines the user's access category.
+
+// isActive:
+// Allows the application to disable accounts.
+
+// isEmailVerified:
+// Tracks email verification.
+
+// tokenVersion:
+// Can help invalidate previously issued access tokens.
+
+// timestamps:
+// Automatically creates createdAt and updatedAt.
+
+// 22. REFRESH SESSION MODEL
+
+// models/SessionModel.js
+
+const sessionSchema = new mongoose.Schema(
+
+    {
+        userId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            required: true
+        },
+
+        refreshTokenHash: {
+            type: String,
+            required: true
+        },
+
+        familyId: {
+            type: String,
+            required: true
+        },
+
+        expiresAt: {
+            type: Date,
+            required: true
+        },
+
+        revokedAt: {
+            type: Date,
+            default: null
+        }
+
+    },
+
+    {
+        timestamps: true
+    }
+
+);
+
+sessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+
+const Session = mongoose.model("Session", sessionSchema);
+
+export default Session;
+
+// EXPLANATION:
+
+// Each login creates a refresh-token session.
+
+// refreshTokenHash:
+// Store only a hash of the actual refresh token.
+
+// familyId:
+// Groups rotated refresh tokens belonging to one login session.
+
+// expiresAt:
+// Determines when the refresh session becomes invalid.
+
+// revokedAt:
+// Identifies whether the session was revoked.
+
+// TTL INDEX:
+// MongoDB can automatically delete expired records.
+
+// IMPORTANT:
+// TTL deletion is not immediate.
+// Always explicitly check expiresAt during authentication.
+
+// 23. TOKEN UTILITY FUNCTIONS
+
+// utils/tokenUtils.js
+
+import jwt from "jsonwebtoken";
+import crypto from "crypto";
+
+// CREATE ACCESS TOKEN:
+
+export const createAccessToken = (user) => {
+
+    return jwt.sign(
+
+        {
+            role: user.role,
+            tokenUse: "access",
+            ver: user.tokenVersion
+        },
+
+        process.env.JWT_ACCESS_SECRET,
+
+        {
+            algorithm: "HS256",
+            expiresIn: "10m",
+            issuer: "my-api",
+            audience: "my-web-app",
+            subject: user._id.toString()
+        }
+
+    );
+
+};
+
+// CREATE REFRESH TOKEN:
+
+// Refresh tokens can be opaque random values. They do not need to be JWTs.
+
+// Random 64-byte token:
+
+export const createRefreshToken = () => {
+
+    return crypto.randomBytes(64).toString("hex");
+
+};
+
+// HASH REFRESH TOKEN:
+
+// A refresh token has high random entropy.
+// SHA-256 is suitable for hashing such random tokens.
+// Unlike human passwords, they do not need a slow password hash.
+
+export const hashRefreshToken = (token) => {
+
+    return crypto
+        .createHash("sha256")
+        .update(token)
+        .digest("hex");
+
+};
+
+// 24. WHAT IS USER REGISTRATION?
+
+// Registration = Creating a new user account.
+
+// FLOW:
+// User submits name, email and password.
+
+// Server:
+// 1. Receives request.
+// 2. Validates input.
+// 3. Normalizes email.
+// 4. Checks whether email already exists.
+// 5. Hashes password using bcrypt.
+// 6. Creates user in MongoDB.
+// 7. Sends success response.
+
+// IMPORTANT:
+// Never store the original password.
+
+// 25. REGISTER CONTROLLER
+
+// controllers/authController.js
+
+import bcrypt from "bcrypt";
+import User from "../models/UserModel.js";
+
+export const register = async (req, res, next) => {
+
+    try {
+
+        const { name, email, password } = req.body;
+
+        // 1. CHECK REQUIRED FIELDS.
+
+        if (!name || !email || !password) {
+
+            return res.status(400).json({
+                message: "All fields are required"
+            });
+
+        }
+
+
+        // 2. NORMALIZE EMAIL.
+
+        const normalizedEmail = email.trim().toLowerCase();
+
+
+        // 3. CHECK EXISTING USER.
+
+        const existingUser = await User.findOne({
+            email: normalizedEmail
+        });
+
+        if (existingUser) {
+
+            return res.status(409).json({
+                message: "Email already registered"
+            });
+
+        }
+
+
+        // 4. HASH PASSWORD.
+
+        const passwordHash = await bcrypt.hash(password, 12);
+
+
+        // 5. CREATE USER.
+
+        const user = await User.create({
+
+            name,
+
+            email: normalizedEmail,
+
+            passwordHash
+
+            // Never accept role directly from public registration input.
+
+        });
+
+
+        // 6. SEND RESPONSE.
+
+        return res.status(201).json({
+
+            message: "Registration successful",
+
+            user: {
+
+                id: user._id,
+                name: user.name,
+                email: user.email
+
+            }
+
+        });
+
+    }
+
+    catch (error) {
+
+        // MongoDB duplicate-key error can still happen
+        // when two registration requests arrive together.
+
+        if (error.code === 11000) {
+
+            return res.status(409).json({
+                message: "Email already registered"
+            });
+
+        }
+
+        next(error);
+
+    }
+
+};
+
+
+// IMPORTANT:
+// Never return passwordHash to the frontend.
+// Validate email format and password requirements.
+// Limit password length appropriately.
+// Use a validation library such as Zod.
+// Consider email verification before enabling sensitive actions.
